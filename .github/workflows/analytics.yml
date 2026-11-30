@@ -20,6 +20,9 @@ on:
     - cron: "0 1 * * *"    # 06:30 IST, after the morning slot has settled
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   measure:
     runs-on: ubuntu-latest
@@ -61,6 +64,32 @@ jobs:
       - name: Remove the token
         if: always()
         run: rm -f secrets/youtube_token.json
+
+      # Proposals, not productions. Written to stories/CANDIDATES.md and
+      # committed, so a person reads them and moves the ones they want
+      # into the queue. Nothing here can queue itself.
+      - name: Propose what to make next
+        if: always()
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || vars.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY || vars.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL || secrets.GROQ_MODEL }}
+          SCRIPT_ORDER: ${{ vars.SCRIPT_ORDER || 'gemini,groq,ollama' }}
+        run: python run.py candidates --profile storyboard_shorts
+
+      - name: Keep the proposals
+        if: always()
+        continue-on-error: true
+        run: |
+          if ! git diff --quiet -- stories/CANDIDATES.md 2>/dev/null \
+             || [ -n "$(git status --porcelain stories/CANDIDATES.md)" ]; then
+            git config user.name "net-of-fees"
+            git config user.email "noreply@github.com"
+            git add stories/CANDIDATES.md
+            git commit -m "Story candidates, $(date -u +%Y-%m-%d)"
+            git push
+          fi
 
       # Weekly, not daily: a number that arrives every morning stops
       # being read by the second week.

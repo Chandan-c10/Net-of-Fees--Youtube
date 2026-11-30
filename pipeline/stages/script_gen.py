@@ -471,6 +471,34 @@ def _from_story(m: Manifest, profile, record: dict | None = None,
     raise _worth_raising(failures)
 
 
+def write_with_any_model(prompt: str) -> str:
+    """Ask whichever writer answers, for work that is not a script.
+
+    The story path has its own loop because it validates and asks
+    again; this is for a one-shot ask -- a list of candidates, a
+    summary -- that should still survive one model being down.
+    """
+    writers = {"gemini": (_ask_gemini, "GEMINI_API_KEY"),
+               "groq": (_ask_groq, "GROQ_API_KEY"),
+               "ollama": (_ask_ollama, "OLLAMA_HOST")}
+    order = [n.strip().lower()
+             for n in os.getenv("SCRIPT_ORDER", "gemini,groq,ollama").split(",")
+             if n.strip() in writers]
+    failures = []
+    for name in order:
+        ask, key = writers[name]
+        if not os.getenv(key):
+            continue
+        try:
+            return ask(prompt)
+        except Exception as exc:
+            failures.append((name, _as_stage_error(name, exc)))
+    if not failures:
+        raise ConfigError(
+            "no model is configured: set GEMINI_API_KEY or GROQ_API_KEY")
+    raise _worth_raising(failures)
+
+
 def _as_stage_error(writer: str, exc: Exception) -> Exception:
     """A third party's exception, carried in this pipeline's own kind.
 

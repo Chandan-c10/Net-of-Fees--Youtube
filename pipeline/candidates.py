@@ -1,0 +1,180 @@
+"""Stories worth considering next, proposed rather than produced.
+
+The queue is the one thing the channel needs from a person, and filling
+it by hand is the one chore automation never took. This closes that --
+but it proposes into a separate file, never into the queue itself.
+
+That boundary is deliberate and it is the same one `trends` draws.
+YouTube's inauthentic-content policy names mass-produced, repetitive
+output built from templates. A system that read a trend and queued
+fifteen videos would be describing itself. So a candidate is a
+suggestion with its evidence attached, and a person moves it across.
+
+What makes the suggestions worth reading is the measurement: proposals
+lean on the stories that actually held attention, which is knowable
+only because the analytics job records it.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import re
+
+from .config import ROOT
+from .logging_setup import get
+
+CANDIDATES_FILE = ROOT / "stories" / "CANDIDATES.md"
+
+# Enough to choose from, few enough to read in one sitting.
+DEFAULT_WANTED = 12
+
+
+def already_known(queue_titles: list[str], published: set[str]) -> set[str]:
+    """Every title not worth proposing again."""
+    from .queue import _key
+    return {_key(t) for t in queue_titles} | published
+
+
+def _evidence(topics: list) -> str:
+    """What the trend report actually found, for the prompt and the file."""
+    lines = []
+    for topic in topics[:8]:
+        label = getattr(topic, "label", None) or getattr(topic, "term", "")
+        count = len(getattr(topic, "signals", []) or [])
+        if label:
+            lines.append(f"- {label} ({count} signal(s))")
+    return "\n".join(lines) or "- (no trend signals found)"
+
+
+def _performance(rows: list[dict], best: int = 5) -> str:
+    """What has held attention so far, as plain lines for the prompt."""
+    measured = [r for r in rows if r.get("metrics", {}).get("measured")]
+    if len(measured) < 3:
+        return "(not enough measured videos yet to say what works)"
+    out = []
+    for row in measured[:best]:
+        met = row["metrics"]
+        out.append(f"- {row.get('title', '')[:60]} — "
+                   f"{met.get('averageViewPercentage', 0):.0f}% watched, "
+                   f"{row.get('scenes', 0)} scenes")
+    return "\n".join(out)
+
+
+def prompt_for(source: str, topics: list, performance: list[dict],
+               avoid: set[str], wanted: int = DEFAULT_WANTED) -> str:
+    """What to ask the writer for."""
+    return f"""Propose {wanted} stories for a short-video channel that
+retells {source} and other public-domain folk tales.
+
+WHAT IS CURRENTLY BEING DISCUSSED (from trending sources):
+{_evidence(topics)}
+
+WHAT HAS ACTUALLY HELD ATTENTION ON THIS CHANNEL:
+{_performance(performance)}
+
+RULES
+- Every story must be genuinely public domain: {source}, Jataka, Aesop,
+  Hitopadesha or a comparable collection. Name the collection.
+- Do not invent a tale. If you are not certain a story exists in that
+  collection, leave it out.
+- Do not propose any of these, which are made or queued already:
+  {', '.join(sorted(avoid)) or '(none)'}
+- Prefer stories whose subject touches what is being discussed, but
+  never force it: a weak link is worse than no link.
+- Score each out of 100: curiosity 30, how well it can be shown in
+  pictures 30, how close it sits to what has held attention here 25,
+  how little it repeats what is already made 15.
+
+FORMAT, one per line, nothing else:
+- <Title> | <collection> | <score> | <one sentence on why>
+"""
+
+
+LINE = re.compile(r"^-\s*(?P<title>[^|]+)\|(?P<source>[^|]+)\|"
+                  r"\s*(?P<score>\d{1,3})\s*\|(?P<why>.+)$")
+
+
+def parse(text: str) -> list[dict]:
+    """The model's answer, as rows. Anything malformed is dropped."""
+    out = []
+    for line in text.splitlines():
+        m = LINE.match(line.strip())
+        if not m:
+            continue
+        score = int(m.group("score"))
+        out.append({
+            "title": m.group("title").strip(),
+            "source": m.group("source").strip(),
+            "score": min(100, max(0, score)),
+            "why": m.group("why").strip(),
+        })
+    out.sort(key=lambda r: r["score"], reverse=True)
+    return out
+
+
+def render(rows: list[dict], topics: list, when: str | None = None) -> str:
+    """The candidates file, written for a person to read and choose from."""
+    when = when or dt.datetime.now(dt.UTC).strftime("%Y-%m-%d %H:%M UTC")
+    body = [
+        "# Story candidates",
+        "",
+        f"Proposed {when}. Nothing here is queued.",
+        "",
+        "Move a line you want into `stories/QUEUE.md`, as a `- Title`",
+        "list item. That is the only way a story gets made, and it is",
+        "deliberate: a channel that queued its own suggestions would be",
+        "the mass-produced output YouTube's policy names.",
+        "",
+        "## What was being discussed",
+        "",
+        _evidence(topics),
+        "",
+        "## Candidates",
+        "",
+    ]
+    for row in rows:
+        body.append(f"- {row['title']} — {row['source']}, "
+                    f"scored {row['score']}. {row['why']}")
+    if not rows:
+        body.append("- (the writer returned nothing usable)")
+    return "\n".join(body) + "\n"
+
+
+def propose(profile, wanted: int = DEFAULT_WANTED, write: bool = True,
+            log=None) -> dict:
+    """Find trends, read what worked, ask for candidates, write the file."""
+    from . import analytics, queue, trends
+    from .stages.script_gen import write_with_any_model
+
+    log = log or get(None, "candidates")
+    source = getattr(profile, "STORY_SOURCE", "Panchatantra")
+
+    try:
+        report = trends.research(trends.default_sources(profile),
+                                 trends.keywords_for(profile))
+        topics = report.get("topics", []) if isinstance(report, dict) else []
+    except Exception as exc:
+        log.warning(f"no trend signals: {exc}")
+        topics = []
+
+    try:
+        performance = analytics.table()
+    except Exception as exc:
+        log.warning(f"no performance data: {exc}")
+        performance = []
+
+    published = {queue._key(r.get("title", "").split("|")[0])
+                 for r in performance}
+    avoid = already_known(queue.titles(), published)
+
+    text = write_with_any_model(
+        prompt_for(source, topics, performance, avoid, wanted))
+    rows = parse(text)
+    log.info(f"{len(rows)} candidates from {len(topics)} trend topic(s) "
+             f"and {len(performance)} measured video(s)")
+
+    if write:
+        CANDIDATES_FILE.parent.mkdir(parents=True, exist_ok=True)
+        CANDIDATES_FILE.write_text(render(rows, topics), encoding="utf-8")
+    return {"candidates": rows, "topics": len(topics),
+            "measured": len(performance), "path": str(CANDIDATES_FILE)}

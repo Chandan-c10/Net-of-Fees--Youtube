@@ -516,6 +516,15 @@ def build_parser() -> argparse.ArgumentParser:
                     help="mail the open list, if anything is open")
     he.set_defaults(func=cmd_health)
 
+    ca = sub.add_parser("candidates",
+                        help="propose stories worth queueing next")
+    ca.add_argument("--profile", help="which channel to propose for")
+    ca.add_argument("--count", type=int, default=12)
+    ca.add_argument("--dry-run", action="store_true",
+                    help="print them without writing the file")
+    ca.add_argument("-v", "--verbose", action="store_true")
+    ca.set_defaults(func=cmd_candidates)
+
     tr = sub.add_parser("trends", help="what the sources are talking about")
     tr.add_argument("--profile", help="filter to this profile's subject words")
     tr.add_argument("--all", action="store_true",
@@ -742,6 +751,27 @@ def cmd_analytics(args) -> int:
               if scenes else "")
     print()
     return 0
+
+
+def cmd_candidates(args) -> int:
+    """Propose stories for the queue. Never queues them."""
+    from pipeline import candidates
+    logging_setup.configure(None, args.verbose)
+    settings = config.load()
+    profile = profiles.load(args.profile or settings.profile)
+    result = candidates.propose(profile, wanted=args.count,
+                                write=not args.dry_run)
+    rows = result["candidates"]
+    print(f"\n  {len(rows)} candidates, from {result['topics']} trend "
+          f"topic(s) and {result['measured']} measured video(s)\n")
+    for row in rows:
+        print(f"    {row['score']:3}  {row['title'][:44]:46} {row['source']}")
+    if rows and not args.dry_run:
+        print(f"\n  written to {result['path']}")
+        print("  Move the ones you want into stories/QUEUE.md.\n")
+    else:
+        print()
+    return 0 if rows else 1
 
 
 def cmd_archive(args) -> int:
