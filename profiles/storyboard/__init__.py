@@ -28,14 +28,26 @@ IMAGE_STYLE = (
     "rounded shapes, shallow depth of field"
 )
 
+# Ordered for an audience of roughly three adults to every two
+# children. The first three are what YouTube shows above the title, so
+# they lead with the collection and the form rather than with who it is
+# for -- "storiesforkids" first was telling the larger half of the
+# audience the video was not for them.
 HASHTAGS = (
-    "#panchatantra", "#moralstories", "#storiesforkids",
-    "#bedtimestories", "#kidsstories", "#shortstories",
-    "#moralstory", "#englishstories", "#animalstories",
-    "#storytime", "#fables", "#storiesinenglish",
+    "#panchatantra", "#fables", "#moralstories",
+    "#folktales", "#shortstories", "#storytime",
+    "#animalstories", "#storiesforkids", "#bedtimestories",
+    "#moralstory", "#englishstories", "#storiesinenglish",
 )
 
-TITLE_SUFFIX = "Panchatantra Stories for Kids | Moral Story in English"
+TITLE_SUFFIX = "Panchatantra | A Moral Story in English"
+
+# Roughly three adults to every two children. Stated rather than
+# inferred from hashtags, because it decides how the story is
+# written and how hard the content filter holds -- and because
+# "made for kids" on YouTube is a separate switch with its own
+# consequences, which this does not touch.
+AUDIENCE = "family"
 STORY_SOURCE = "Panchatantra"
 
 # 27 = Education. A narrated explainer is education, not entertainment,

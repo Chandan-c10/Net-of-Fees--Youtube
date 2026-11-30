@@ -182,3 +182,41 @@ def test_the_contract_asks_for_a_sixty_second_story():
 
     assert "Between 12 and 16 scenes" in STORY_CONTRACT
     assert "18 and 32" not in STORY_CONTRACT
+
+
+# ---- who the channel is for -------------------------------------------
+
+
+def test_the_audience_is_stated_not_inferred():
+    """Roughly three adults to every two children.
+
+    Inferred from hashtags it would flip the moment the tags were
+    reordered for search, which is a reason to change tags, not a
+    reason to change how stories are written.
+    """
+    import profiles
+    from pipeline import content_safety as cs
+
+    for name in ("storyboard", "storyboard_shorts"):
+        profile = profiles.load(name)
+        assert profile.AUDIENCE == "family"
+        assert cs.for_children(profile) is True, (
+            "two in five of the audience are children; the softening "
+            "should still apply"
+        )
+
+
+def test_the_tags_do_not_lead_with_who_it_is_not_for():
+    """YouTube shows the first three above the title."""
+    import profiles
+
+    leading = profiles.load("storyboard_shorts").HASHTAGS[:3]
+    assert "#storiesforkids" not in leading
+    assert "#panchatantra" in leading
+
+
+def test_the_contract_writes_for_both_halves():
+    from pipeline.stages.script_gen import STORY_CONTRACT
+
+    assert "adult who likes folk tales" in STORY_CONTRACT
+    assert "a child should never be lost" in STORY_CONTRACT

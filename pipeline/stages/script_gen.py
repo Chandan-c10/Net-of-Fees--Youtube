@@ -383,8 +383,11 @@ TELLING
   than description.
 - Do not describe what the picture shows. The image already shows the
   green forest; the narration says what happened in it.
-- No literary flourish, no interiority, no long clauses. A child should
-  follow it easily and an adult should not wince.
+- No literary flourish, no interiority, no long clauses. Written for an
+  adult who likes folk tales, in words a child can still follow: the
+  audience is roughly three adults to every two children, so plainness
+  is for clarity, not for talking down. An adult should find it worth
+  their minute; a child should never be lost.
 - End with the moral, stated in exactly this form, as its own scene:
   "The moral of the story. <the lesson>."
 
