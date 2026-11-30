@@ -160,12 +160,19 @@ def _check_language(scenes, profile=None, last: bool = False,
     publish very little. Asked again, then allowed through with a line
     in the log saying so.
     """
-    from ..content_safety import complaint, inspect
+    from ..content_safety import complaint, inspect, stops_an_episode
 
     narration = "\n".join(s.text for s in scenes)
     found = inspect(narration, profile)
     if found["blocked"]:
-        raise ValidationError(complaint(found))
+        if stops_an_episode():
+            raise ValidationError(complaint(found))
+        if not last:
+            raise ValidationError(complaint(found))
+        (log or get(None, "script")).warning(
+            f"published despite {', '.join(sorted(set(found['blocked'])))}: "
+            f"CONTENT_GATE is 'warn', so nothing was stopped")
+        return
     if found["harsh"]:
         if not last:
             raise ValidationError(complaint(found))

@@ -196,3 +196,46 @@ def test_extra_terms_come_from_a_file_without_a_deploy(monkeypatch,
     assert "moonpig" in cs.blocked_terms()
     assert "moonpig" in cs.inspect("that moonpig again", _KidsProfile())[
         "blocked"]
+
+
+def test_the_gate_defaults_to_blocking(monkeypatch):
+    from pipeline import content_safety as cs
+
+    monkeypatch.delenv("CONTENT_GATE", raising=False)
+    monkeypatch.delenv("CONTENT_FILTER", raising=False)
+    assert cs.gate() == "block"
+    assert cs.stops_an_episode() is True
+
+
+def test_a_typo_does_not_quietly_remove_the_guard(monkeypatch):
+    """Falling back to `off` on a misspelling is how a guard disappears
+    without anybody deciding it should."""
+    from pipeline import content_safety as cs
+
+    monkeypatch.setenv("CONTENT_GATE", "blcok")
+    assert cs.gate() == "block"
+    assert cs.enabled() is True
+
+
+def test_warn_checks_but_stops_nothing(monkeypatch):
+    from pipeline import content_safety as cs
+
+    monkeypatch.setenv("CONTENT_GATE", "warn")
+    assert cs.enabled() is True
+    assert cs.stops_an_episode() is False
+    assert cs.inspect("you bastard", _KidsProfile())["blocked"] == ["bastard"]
+
+
+def test_off_checks_nothing(monkeypatch):
+    from pipeline import content_safety as cs
+
+    monkeypatch.setenv("CONTENT_GATE", "off")
+    assert cs.inspect("you bastard", _KidsProfile())["checked"] is False
+
+
+def test_the_old_off_switch_still_works(monkeypatch):
+    from pipeline import content_safety as cs
+
+    monkeypatch.delenv("CONTENT_GATE", raising=False)
+    monkeypatch.setenv("CONTENT_FILTER", "0")
+    assert cs.gate() == "off"

@@ -92,9 +92,40 @@ def for_children(profile) -> bool:
     return "kids" in tags or "bedtime" in tags
 
 
+# How hard the filter holds. One setting, because the question people
+# actually ask is "does this stop a video or not".
+GATES = ("block", "warn", "off")
+DEFAULT_GATE = "block"
+
+
+def gate() -> str:
+    """Whether bad language stops an episode, warns, or is ignored.
+
+    block  blocked words stop the episode; harsh wording is asked about
+           once and then allowed through.
+    warn   nothing is stopped. Both are asked about once and logged.
+    off    nothing is checked.
+
+    An unrecognised value falls back to `block` rather than to `off`: a
+    typo in a setting should not quietly remove a guard.
+    """
+    raw = os.getenv("CONTENT_GATE", "").strip().lower()
+    if raw in GATES:
+        return raw
+    # Kept working: CONTENT_FILTER=0 was the original off switch.
+    if os.getenv("CONTENT_FILTER", "1").strip().lower() in (
+            "0", "false", "no", "off"):
+        return "off"
+    return DEFAULT_GATE
+
+
 def enabled() -> bool:
-    return os.getenv("CONTENT_FILTER", "1").strip().lower() not in (
-        "0", "false", "no", "off")
+    return gate() != "off"
+
+
+def stops_an_episode() -> bool:
+    """Whether a blocked word is fatal, or only worth saying."""
+    return gate() == "block"
 
 
 def inspect(text: str, profile=None) -> dict:
