@@ -719,6 +719,27 @@ def put(path: Path, key: str, target: Target | None = None,
     return target.url_for(key)
 
 
+def put_bytes(payload: bytes, key: str, target: Target | None = None,
+              content_type: str = "application/octet-stream") -> str:
+    """Store something that was never a file.
+
+    `put` takes a path because almost everything archived is a rendered
+    artefact. A measurement is not: writing it to a temporary file to
+    upload it and then deleting it is three operations where one will
+    do.
+    """
+    import tempfile
+    target = target or Target()
+    with tempfile.NamedTemporaryFile(suffix=Path(key).suffix,
+                                     delete=False) as handle:
+        handle.write(payload)
+        temp = Path(handle.name)
+    try:
+        return put(temp, key, target, content_type)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
 def archive_episode(ep, m, log=None) -> str | None:
     """Store a finished episode, if storage is configured.
 

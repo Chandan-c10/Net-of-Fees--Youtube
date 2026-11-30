@@ -502,6 +502,14 @@ def build_parser() -> argparse.ArgumentParser:
     pd.add_argument("-v", "--verbose", action="store_true")
     pd.set_defaults(func=cmd_publish_due)
 
+    an = sub.add_parser("analytics", help="what happened after publishing")
+    an.add_argument("--collect", action="store_true",
+                    help="fetch the latest figures from YouTube")
+    an.add_argument("--channel", default="default")
+    an.add_argument("--top", type=int, default=15)
+    an.add_argument("-v", "--verbose", action="store_true")
+    an.set_defaults(func=cmd_analytics)
+
     he = sub.add_parser("health", help="what has been breaking")
     he.add_argument("--hours", type=int, default=24)
     he.add_argument("--mail", action="store_true",
@@ -689,6 +697,51 @@ def cmd_connect(args) -> int:
     finally:
         CONNECT_LOCK.unlink(missing_ok=True)
     return proc.returncode
+
+
+def cmd_analytics(args) -> int:
+    """Collect or show what each published video actually did."""
+    from pipeline import analytics
+    logging_setup.configure(None, args.verbose)
+
+    if args.collect:
+        result = analytics.collect(args.channel)
+        print(f"\n  {len(result['measured'])} measured, "
+              f"{len(result['no_data'])} with no data yet, "
+              f"{len(result['failed'])} failed "
+              f"(of {result['episodes']} published)\n")
+        for eid, why in list(result["failed"].items())[:5]:
+            print(f"    {eid}: {why}")
+        if result["failed"]:
+            print()
+
+    rows = analytics.table()
+    if not rows:
+        print("  nothing collected yet. Run: python run.py analytics "
+              "--collect\n")
+        return 0
+
+    print(f"  {'watched':>8} {'views':>7} {'avg sec':>7} {'subs':>5} "
+          f"{'by':<7} title")
+    for row in rows[:args.top]:
+        met = row.get("metrics", {})
+        pct = met.get("averageViewPercentage") or 0
+        print(f"  {pct:7.1f}% {met.get('views', 0):7} "
+              f"{met.get('averageViewDuration', 0):7} "
+              f"{met.get('subscribersGained', 0):5} "
+              f"{(row.get('written_by') or '?'):<7} "
+              f"{row.get('title', '')[:40]}")
+    # The point of collecting it: what the best and worst have in common.
+    best = [r for r in rows if r.get("metrics", {}).get("measured")][:5]
+    if len(best) >= 3:
+        avg = sum(r["metrics"].get("averageViewPercentage", 0)
+                  for r in best) / len(best)
+        scenes = [r.get("scenes", 0) for r in best if r.get("scenes")]
+        print(f"\n  top {len(best)}: {avg:.1f}% watched, "
+              f"{sum(scenes) / len(scenes):.0f} scenes on average"
+              if scenes else "")
+    print()
+    return 0
 
 
 def cmd_archive(args) -> int:
@@ -975,14 +1028,23 @@ def _fail(exc: BaseException, args=None) -> int:
     return getattr(exc, "exit_code", 1)
 
 
+def _commands() -> frozenset[str]:
+    """Every subcommand the parser knows."""
+    for action in build_parser()._subparsers._group_actions:
+        if isinstance(action, argparse._SubParsersAction):
+            return frozenset(action.choices)
+    return frozenset()
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
 
     # `run.py 001 ...` is the common path; route it without a subcommand.
-    if argv and not argv[0].startswith("-") and argv[0] not in {
-        "new", "list", "status", "doctor", "voices", "notify-test",
-        "dashboard", "trends", "health", "publish-due", "batch", "connect", "prune", "check", "archive"
-    }:
+    # Derived from the parser, not listed again here. The hardcoded copy
+    # had to be edited every time a command was added, and forgetting
+    # was silent: `run.py analytics` was read as an episode called
+    # "analytics" and answered "no episode analytics".
+    if argv and not argv[0].startswith("-") and argv[0] not in _commands():
         rp = argparse.ArgumentParser(prog="run.py <id>")
         rp.add_argument("id")
         rp.add_argument("--from", dest="start", choices=STAGES)

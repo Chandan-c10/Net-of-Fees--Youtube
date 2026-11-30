@@ -33,13 +33,24 @@ DAILY_QUOTA = 10_000
 # you would rather request the narrower scope.
 UPLOAD_SCOPE = "https://www.googleapis.com/auth/youtube.upload"
 PLAYLIST_SCOPE = "https://www.googleapis.com/auth/youtube"
+# Read-only, and the only way to learn whether any of this worked. Also
+# opt-in, for the same reason as playlists: a wider scope is a thing the
+# consent screen shows and a person should choose.
+ANALYTICS_SCOPE = "https://www.googleapis.com/auth/yt-analytics.readonly"
+
+
+def _on(name: str) -> bool:
+    import os
+    return os.getenv(name, "").strip().lower() in ("1", "true", "yes", "on")
 
 
 def wanted_scopes() -> list[str]:
-    import os
-    if os.getenv("YOUTUBE_PLAYLISTS", "").strip() in ("1", "true", "yes"):
-        return [UPLOAD_SCOPE, PLAYLIST_SCOPE]
-    return [UPLOAD_SCOPE]
+    scopes = [UPLOAD_SCOPE]
+    if _on("YOUTUBE_PLAYLISTS"):
+        scopes.append(PLAYLIST_SCOPE)
+    if _on("YOUTUBE_ANALYTICS"):
+        scopes.append(ANALYTICS_SCOPE)
+    return scopes
 
 
 SCOPES = wanted_scopes()
@@ -315,8 +326,6 @@ def _reconcile(youtube, row: dict, m: Manifest) -> str | None:
 
 def _client(channel: str = "default"):
     try:
-        from google.auth.transport.requests import Request
-        from google.oauth2.credentials import Credentials
         from googleapiclient.discovery import build
     except ImportError as exc:
         raise ConfigError(
@@ -324,19 +333,32 @@ def _client(channel: str = "default"):
             "  pip install google-api-python-client google-auth-oauthlib"
         ) from exc
 
+    return build("youtube", "v3", credentials=_credentials(channel),
+                 cache_discovery=False)
+
+
+def _credentials(channel: str = "default"):
+    """The stored token, refreshed if it has expired.
+
+    Separate from the client because analytics is a different service
+    built on the same credentials, and two copies of this would drift.
+    """
+    from google.auth.transport.requests import Request
+    from google.oauth2.credentials import Credentials
+
     token_path = channels.youtube_token_path(channel)
     if not token_path.exists():
         raise ConfigError(
             f"no YouTube credentials at {token_path} for channel "
             f"{channel!r}.\n"
-            f"  Run: python tools/youtube_auth.py --channel {channel}\n"
+            f"  Run: python run.py connect --channel {channel}\n"
             f"  See README, 'Several channels from one install'."
         )
     creds = Credentials.from_authorized_user_file(str(token_path), SCOPES)
     if creds.expired and creds.refresh_token:
         creds.refresh(Request())
         token_path.write_text(creds.to_json(), encoding="utf-8")
-    return build("youtube", "v3", credentials=creds, cache_discovery=False)
+    return creds
 
 
 def playlist_title(m: Manifest) -> str | None:
