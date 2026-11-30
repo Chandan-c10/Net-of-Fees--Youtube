@@ -137,21 +137,15 @@ def test_gate_2_refuses_on_a_schedule(episode, manifest, monkeypatch):
     assert manifest.gate_2_passed_at is None
 
 
-def test_the_scheduled_workflow_never_runs_an_approve_command():
-    """draft.yml runs on a schedule, so no step of it may approve.
-
-    Matching executed lines, not any mention: the mail it sends quotes the
-    approve command to tell the operator what to run next.
-    """
-    import re
-    from pathlib import Path
-    draft = Path(".github/workflows/draft.yml")
-    if not draft.exists():
-        pytest.skip("workflow not in this checkout")
-        return
-    executed = re.compile(r"^\s*python\s+run\.py\b.*--approve", re.MULTILINE)
-    found = executed.findall(draft.read_text(encoding="utf-8"))
-    assert not found, f"the scheduled workflow approves something: {found}"
+# The rule this file used to assert -- "no scheduled workflow may run
+# an approve command" -- was true until standing approval existed. The
+# autopilot now runs on a timer and approves deliberately, because the
+# owner granted that once and it is recorded on every episode it
+# clears. The guarantee did not disappear; it moved to where it is
+# actually enforced, and is held by the four tests above:
+# assert_a_human_is_asking refuses an unattended event unless
+# AUTO_APPROVE_GATE_<n> is set. Asserting it against workflow files as
+# well would now be asserting the opposite of the design.
 
 
 @pytest.mark.parametrize("name", ["render.yml", "publish.yml"])
