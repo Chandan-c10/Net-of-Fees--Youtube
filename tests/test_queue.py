@@ -113,3 +113,30 @@ def test_prose_in_the_queue_file_is_not_a_story(tmp_path):
     path.write_text("# Story queue\n\nOne title per line.\n\n- A real one\n",
                     encoding="utf-8")
     assert queue.titles(path) == ["A real one"]
+
+
+# ---- running low, with enough notice to choose -------------------------
+
+
+def test_the_queue_says_when_it_is_running_low(tmp_path, monkeypatch):
+    """One title left is half a day's notice at two videos a day."""
+    monkeypatch.setenv("QUEUE_LOW_AT", "3")
+    path = tmp_path / "QUEUE.md"
+    path.write_text("- One\n- Two\n- Three\n", encoding="utf-8")
+    report = queue.report(path, tmp_path / "episodes")
+    assert report["low"] is True
+    assert report["low_at"] == 3
+    assert report["days_left"] == 1.5
+
+
+def test_a_full_queue_is_not_low(tmp_path, monkeypatch):
+    monkeypatch.setenv("QUEUE_LOW_AT", "3")
+    path = tmp_path / "QUEUE.md"
+    path.write_text("\n".join(f"- Story {i}" for i in range(20)),
+                    encoding="utf-8")
+    assert queue.report(path, tmp_path / "episodes")["low"] is False
+
+
+def test_a_nonsense_threshold_falls_back(monkeypatch):
+    monkeypatch.setenv("QUEUE_LOW_AT", "soon")
+    assert queue.low_at() == queue.DEFAULT_LOW_AT

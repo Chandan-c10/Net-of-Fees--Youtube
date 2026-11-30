@@ -67,6 +67,7 @@ jobs:
       GROQ_MODEL: ${{ vars.GROQ_MODEL || secrets.GROQ_MODEL }}
       SCRIPT_ORDER: ${{ inputs.script_order || vars.SCRIPT_ORDER || 'gemini,groq,ollama' }}
       CONTENT_GATE: ${{ vars.CONTENT_GATE || secrets.CONTENT_GATE }}
+      QUEUE_LOW_AT: ${{ vars.QUEUE_LOW_AT || secrets.QUEUE_LOW_AT }}
       AUTO_APPROVE_GATE_1: ${{ vars.AUTO_APPROVE_GATE_1 || secrets.AUTO_APPROVE_GATE_1 }}
       AUTO_APPROVE_GATE_2: ${{ vars.AUTO_APPROVE_GATE_2 || secrets.AUTO_APPROVE_GATE_2 }}
       YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || secrets.YOUTUBE_PRIVACY }}
@@ -272,6 +273,28 @@ jobs:
               if row and row.get("external_id"):
                   video = f"https://youtube.com/watch?v={row['external_id']}"
           left = queue.report()
+          # When the queue is running low, the mail stops being a receipt
+          # and becomes the thing that refills it: what is being
+          # discussed, what has actually held attention, and titles ready
+          # to copy across. A warning that arrives with one title left is
+          # half a day's notice.
+          shortlist = ""
+          if left["low"]:
+              try:
+                  from pipeline import candidates
+                  import profiles as _profiles
+                  found = candidates.propose(
+                      _profiles.load("storyboard_shorts"))
+                  shortlist = (
+                      f"\n\nTHE QUEUE IS RUNNING LOW: {left['remaining']} "
+                      f"titles, about {left['days_left']} days.\n\n"
+                      + found["niche"] + "\n\nReady to copy into "
+                      "stories/QUEUE.md:\n\n"
+                      + "\n".join(f"- {r['title']}"
+                                   for r in found["candidates"][:8])
+                      + "\n")
+              except Exception as exc:
+                  shortlist = f"\n\n(could not propose candidates: {exc})\n"
           run = ("https://github.com/${{ github.repository }}/actions/runs/"
                  "${{ github.run_id }}")
           # A run that failed before the render must not be described as
@@ -295,8 +318,8 @@ jobs:
               (f"{title}\n\n"
                + state
                + (f"WENT WRONG: {degraded}\n\n" if degraded else "")
-               + f"{left['remaining']} stories left in the queue.\n"
-               + ("ADD MORE TITLES -- the queue is empty after this one.\n"
-                  if left["remaining"] <= 1 else "")),
+               + f"{left['remaining']} stories left in the queue "
+                 f"(about {left['days_left']} days).\n"
+               + shortlist),
           )
           PY

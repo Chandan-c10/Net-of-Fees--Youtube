@@ -128,3 +128,48 @@ def test_no_model_configured_says_which_key_would_do(monkeypatch):
         monkeypatch.delenv(name, raising=False)
     with pytest.raises(ConfigError, match="GROQ_API_KEY"):
         write_with_any_model("anything")
+
+
+# ---- naming a niche, or saying you cannot ------------------------------
+
+
+def _measured(n, best=80, step=4, scenes=14):
+    return [{"title": f"Story {i}", "scenes": scenes,
+             "metrics": {"measured": True,
+                         "averageViewPercentage": best - i * step}}
+            for i in range(n)]
+
+
+def test_too_few_videos_is_said_rather_than_ranked():
+    """Three videos ranked is not a niche. The playbook this came from
+    awards points for "audience interest evidence"; with no evidence
+    that is a number invented to look like one."""
+    report = candidates.niche_report(_measured(4), [])
+    assert "too few to name a niche" in report
+    assert "fortnight" in report
+
+
+def test_a_real_sample_names_what_holds_attention():
+    report = candidates.niche_report(_measured(12), [])
+    assert "12 videos measured" in report
+    assert "Holding attention:" in report and "Losing people:" in report
+    assert "point spread" in report
+
+
+def test_a_narrow_spread_is_called_noise():
+    """Ten videos within a point of each other say nothing about
+    subject, and a report that implied otherwise would be worse than
+    silence."""
+    report = candidates.niche_report(_measured(12, best=60, step=0.2), [])
+    assert "probably noise" in report
+
+
+def test_a_wide_spread_is_not_called_noise():
+    assert "probably noise" not in candidates.niche_report(
+        _measured(12, best=90, step=5), [])
+
+
+def test_unmeasured_videos_do_not_count_towards_the_sample():
+    rows = _measured(4) + [{"title": "New", "metrics": {"measured": False}}
+                           for _ in range(10)]
+    assert "too few" in candidates.niche_report(rows, [])

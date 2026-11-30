@@ -140,6 +140,61 @@ def render(rows: list[dict], topics: list, when: str | None = None) -> str:
     return "\n".join(body) + "\n"
 
 
+def niche_report(performance: list[dict], topics: list) -> str:
+    """Which kinds of story are working, from measured retention.
+
+    Written as prose for a mail rather than a score table, because the
+    answer a person wants is "what should I make more of", and a table
+    of weights is not that.
+
+    Says plainly when there is not enough measured data, rather than
+    ranking three videos and calling it a niche. The playbook this came
+    from awards points for "audience interest evidence"; with no
+    evidence that is a number invented to look like one.
+    """
+    measured = [r for r in performance if r.get("metrics", {}).get("measured")]
+    if len(measured) < 8:
+        return (
+            f"Only {len(measured)} videos have measured figures, which is "
+            f"too few to name a niche. Collect for a fortnight before "
+            f"reading anything into the ranking: at two a day that is "
+            f"about twenty-eight videos, enough for the difference "
+            f"between two kinds of story to mean something."
+        )
+
+    def watched(row):
+        return row["metrics"].get("averageViewPercentage", 0) or 0
+
+    best, worst = measured[:5], measured[-5:]
+    gap = (sum(map(watched, best)) / len(best)
+           - sum(map(watched, worst)) / len(worst))
+    lines = [
+        f"{len(measured)} videos measured. The best five hold "
+        f"{sum(map(watched, best)) / len(best):.0f}% of the video, the "
+        f"worst five {sum(map(watched, worst)) / len(worst):.0f}% -- a "
+        f"{gap:.0f} point spread.",
+        "",
+        "Holding attention:",
+    ]
+    lines += [f"  {watched(r):5.1f}%  {r.get('title', '')[:52]}" for r in best]
+    lines += ["", "Losing people:"]
+    lines += [f"  {watched(r):5.1f}%  {r.get('title', '')[:52]}" for r in worst]
+
+    scenes_best = [r.get("scenes", 0) for r in best if r.get("scenes")]
+    scenes_worst = [r.get("scenes", 0) for r in worst if r.get("scenes")]
+    if scenes_best and scenes_worst:
+        lines += ["", f"Length: the best average "
+                      f"{sum(scenes_best) / len(scenes_best):.0f} scenes, "
+                      f"the worst {sum(scenes_worst) / len(scenes_worst):.0f}."]
+    if gap < 10:
+        lines += ["", "The spread is narrow, so the differences here are "
+                       "probably noise rather than a signal about subject."]
+    if topics:
+        lines += ["", "Currently discussed, for the next batch:",
+                  _evidence(topics)]
+    return "\n".join(lines)
+
+
 def propose(profile, wanted: int = DEFAULT_WANTED, write: bool = True,
             log=None) -> dict:
     """Find trends, read what worked, ask for candidates, write the file."""
@@ -177,4 +232,5 @@ def propose(profile, wanted: int = DEFAULT_WANTED, write: bool = True,
         CANDIDATES_FILE.parent.mkdir(parents=True, exist_ok=True)
         CANDIDATES_FILE.write_text(render(rows, topics), encoding="utf-8")
     return {"candidates": rows, "topics": len(topics),
-            "measured": len(performance), "path": str(CANDIDATES_FILE)}
+            "measured": len(performance), "path": str(CANDIDATES_FILE),
+            "niche": niche_report(performance, topics)}

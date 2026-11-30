@@ -127,6 +127,23 @@ def episode_id_for(title: str, episodes_dir: Path | None = None) -> str:
     return f"{slug[:24]}-{digest}"
 
 
+DEFAULT_LOW_AT = 10
+
+
+def low_at() -> int:
+    """How few titles left counts as running out.
+
+    The old warning fired at one, which is half a day's notice at two
+    videos a day. Looking for the next stories while there is still a
+    week of them is the difference between choosing and scrambling.
+    """
+    import os
+    try:
+        return max(0, int(os.getenv("QUEUE_LOW_AT", DEFAULT_LOW_AT)))
+    except (TypeError, ValueError):
+        return DEFAULT_LOW_AT
+
+
 def report(path: Path | None = None,
            episodes_dir: Path | None = None) -> dict:
     """What is left, for the panel and for the scheduled run."""
@@ -138,10 +155,15 @@ def report(path: Path | None = None,
     elif not left:
         log.warning("every story in the queue has been made; add more "
                     "titles or the channel stops")
+    threshold = low_at()
     return {
         "total": len(all_titles),
         "remaining": len(left),
         "next": left[0] if left else None,
         "upcoming": left[:5],
         "exhausted": bool(all_titles) and not left,
+        "low": len(left) <= threshold,
+        "low_at": threshold,
+        # At two a day. What the number actually means to a reader.
+        "days_left": round(len(left) / 2, 1),
     }
