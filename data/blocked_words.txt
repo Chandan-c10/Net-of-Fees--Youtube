@@ -1,0 +1,11 @@
+# Extra words the content filter refuses, one per line.
+#
+# The list in pipeline/content_safety.py is representative, not
+# exhaustive. Add anything that would make a video ineligible for
+# advertising or get it age-restricted -- slurs especially, which are
+# kept here rather than written into the source.
+#
+# Matched on word boundaries and case-insensitively, so "Damn" and
+# "damn" are the same entry and "classic" does not match "ass".
+#
+# This file is read at every run. No deploy is needed to change it.

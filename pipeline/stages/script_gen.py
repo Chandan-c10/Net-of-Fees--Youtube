@@ -84,6 +84,7 @@ def run(ep: Episode, m: Manifest, engine: str = "template", profile=None) -> Non
             validate_against_snapshot(scenes, data, profile)
             _check_hook(scenes, profile)
             _check_pictures(scenes, profile)
+            _check_language(scenes, profile, last=attempt >= tries, log=log)
         except (ValidationError, StageError) as exc:
             if attempt >= tries:
                 raise
@@ -143,6 +144,35 @@ def add_outro(scenes: list, default_voice: str | None = None) -> bool:
         voice=getattr(last, "voice", None) or default_voice,
     ))
     return True
+
+
+def _check_language(scenes, profile=None, last: bool = False,
+                    log=None) -> None:
+    """Refuse language that would cost the video, soften what is merely
+    grim.
+
+    Two different problems. Language that makes a video ineligible for
+    advertising or age-restricted is worth losing a slot over, so it
+    raises on every attempt including the last. Graphic wording in a
+    children's story is worth one more request and no more: these are
+    the Panchatantra and the Jataka, animals are eaten in them, and a
+    channel that published nothing whenever a fable turned grim would
+    publish very little. Asked again, then allowed through with a line
+    in the log saying so.
+    """
+    from ..content_safety import complaint, inspect
+
+    narration = "\n".join(s.text for s in scenes)
+    found = inspect(narration, profile)
+    if found["blocked"]:
+        raise ValidationError(complaint(found))
+    if found["harsh"]:
+        if not last:
+            raise ValidationError(complaint(found))
+        (log or get(None, "script")).warning(
+            f"published with graphic wording after "
+            f"{', '.join(sorted(set(found['harsh'])))} survived every "
+            f"attempt; the story was told rather than the slot lost")
 
 
 def _check_pictures(scenes, profile=None) -> None:

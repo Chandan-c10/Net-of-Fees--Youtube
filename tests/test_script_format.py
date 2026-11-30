@@ -460,3 +460,78 @@ def test_it_gives_up_after_the_last_try(tmp_path, monkeypatch):
     with pytest.raises(ValidationError):
         _stage(monkeypatch, ["nonsense", "still nonsense"], tmp_path,
                tries="2")
+
+
+# ---- blocked stops it, harsh only asks ---------------------------------
+
+
+GRIM = GOOD_STORY.replace("The moral of the story. Kindness is repaid.",
+                          "He perished at once. The moral of the story. "
+                          "Kindness is repaid.")
+SWORN = GOOD_STORY.replace("Once upon a time, a woodcutter walked into "
+                           "the forest.",
+                           "Once upon a time, a bastard walked into the "
+                           "forest.")
+
+
+class _KidsProfile:
+    HASHTAGS = ("#storiesforkids",)
+
+    class visuals:
+        @staticmethod
+        def binds_data_keys():
+            return False
+
+
+def test_graphic_wording_is_asked_again_then_allowed(tmp_path, monkeypatch):
+    """Animals are eaten in these collections. A channel that published
+    nothing whenever a fable turned grim would publish very little."""
+    import json
+
+    from pipeline.manifest import Episode, Manifest
+    from pipeline.stages import script_gen
+
+    answers = [GRIM, GRIM]          # it never softens
+    seen = []
+
+    def fake_story(m, profile, record=None, correction=""):
+        seen.append(correction)
+        return answers.pop(0)
+
+    monkeypatch.setattr(script_gen, "_from_story", fake_story)
+    monkeypatch.setenv("SCRIPT_TRIES", "2")
+    monkeypatch.delenv("CONTENT_FILTER", raising=False)
+    ep = Episode("e1", tmp_path)
+    ep.ensure_dirs()
+    ep.snapshot.write_text(json.dumps({"title": "T"}), encoding="utf-8")
+    m = Manifest.new("e1", recipe="story", profile="storyboard_shorts",
+                     voice="chandan_en", title="The Lion and the Woodcutter")
+
+    script_gen.run(ep, m, engine="story", profile=_KidsProfile())
+    assert "graphic" in seen[1], "the writer was not asked to soften it"
+    assert m.is_done("script"), "a grim fable cost the slot"
+
+
+def test_blocked_language_stops_the_episode(tmp_path, monkeypatch):
+    """Worth losing a slot over: this one costs advertising or an age
+    restriction, not just tone."""
+    import json
+
+    import pytest
+
+    from pipeline.errors import ValidationError
+    from pipeline.manifest import Episode, Manifest
+    from pipeline.stages import script_gen
+
+    monkeypatch.setattr(script_gen, "_from_story",
+                        lambda m, p, record=None, correction="": SWORN)
+    monkeypatch.setenv("SCRIPT_TRIES", "2")
+    monkeypatch.delenv("CONTENT_FILTER", raising=False)
+    ep = Episode("e1", tmp_path)
+    ep.ensure_dirs()
+    ep.snapshot.write_text(json.dumps({"title": "T"}), encoding="utf-8")
+    m = Manifest.new("e1", recipe="story", profile="storyboard_shorts",
+                     voice="chandan_en", title="The Lion and the Woodcutter")
+
+    with pytest.raises(ValidationError, match="advertising"):
+        script_gen.run(ep, m, engine="story", profile=_KidsProfile())

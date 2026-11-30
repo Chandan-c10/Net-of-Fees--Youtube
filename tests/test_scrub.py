@@ -113,3 +113,86 @@ def test_the_scanner_cannot_be_stalled_by_its_input():
 def test_censor_removes_a_prefixed_credential():
     out = censor("env had SMTP_APP_PASSWORD=hunter2 set")
     assert "hunter2" not in out
+
+
+# ---- language that would cost the video -------------------------------
+
+
+class _KidsProfile:
+    HASHTAGS = ("#storiesforkids", "#bedtimestories")
+
+
+class _AdultProfile:
+    AUDIENCE = "general"
+    HASHTAGS = ("#history",)
+
+
+def test_a_kids_channel_is_recognised_from_its_tags():
+    from pipeline import content_safety as cs
+
+    assert cs.for_children(_KidsProfile()) is True
+    assert cs.for_children(_AdultProfile()) is False
+
+
+def test_graphic_wording_is_caught_for_children():
+    """A published episode already ends with a tortoise who "crashed
+    against the sharp stones and perished at once"."""
+    from pipeline import content_safety as cs
+
+    found = cs.inspect("He crashed against the stones and perished at once.",
+                       _KidsProfile())
+    assert "perished" in found["harsh"]
+    assert not found["blocked"]
+    assert "without dwelling on injury" in cs.complaint(found)
+
+
+def test_the_same_line_is_left_alone_on_an_adult_channel():
+    from pipeline import content_safety as cs
+
+    assert cs.inspect("He perished at once.", _AdultProfile())["harsh"] == []
+
+
+def test_blocked_language_is_caught_whatever_the_audience():
+    from pipeline import content_safety as cs
+
+    for profile in (_KidsProfile(), _AdultProfile()):
+        found = cs.inspect("What the hell, you bastard.", profile)
+        assert "bastard" in found["blocked"]
+        assert "advertising" in cs.complaint(found)
+
+
+def test_an_ordinary_sentence_is_not_flagged():
+    """A filter that fires on "class" and "grass" is a filter somebody
+    turns off."""
+    from pipeline import content_safety as cs
+
+    clean = ("The class sat on the grass. The bear walked away into the "
+             "trees, and the forest was quiet again.")
+    found = cs.inspect(clean, _KidsProfile())
+    assert found == {"blocked": [], "harsh": [], "checked": True}
+
+
+def test_a_multi_word_term_matches_across_spacing():
+    from pipeline import content_safety as cs
+
+    assert "beaten to death" in cs.inspect(
+        "He was beaten  to   death.", _KidsProfile())["harsh"]
+
+
+def test_the_filter_can_be_turned_off(monkeypatch):
+    from pipeline import content_safety as cs
+
+    monkeypatch.setenv("CONTENT_FILTER", "0")
+    assert cs.inspect("you bastard", _KidsProfile())["checked"] is False
+
+
+def test_extra_terms_come_from_a_file_without_a_deploy(monkeypatch,
+                                                       tmp_path):
+    from pipeline import content_safety as cs
+
+    extra = tmp_path / "blocked.txt"
+    extra.write_text("# a comment\nmoonpig\n\n", encoding="utf-8")
+    monkeypatch.setattr(cs, "EXTRA_BLOCKED", extra)
+    assert "moonpig" in cs.blocked_terms()
+    assert "moonpig" in cs.inspect("that moonpig again", _KidsProfile())[
+        "blocked"]
