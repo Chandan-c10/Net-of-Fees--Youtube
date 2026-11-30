@@ -91,12 +91,14 @@ jobs:
           head -1 "stories/$ID.md"
 
       - name: Create the episode
+        env:
+          WANTED_PROFILE: ${{ inputs.profile }}
         run: |
           # The title is the script's own heading, so the two cannot
           # drift apart.
           TITLE=$(head -1 "stories/$ID.md" | sed 's/^# *//')
           python run.py new --id "$ID" --title "$TITLE" \
-            --profile "${{ inputs.profile }}" --recipe story --force
+            --profile "$WANTED_PROFILE" --recipe story --force
           mkdir -p "episodes/$ID"
           cp "stories/$ID.md" "episodes/$ID/script.md"
 

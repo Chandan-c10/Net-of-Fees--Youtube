@@ -136,10 +136,12 @@ jobs:
         run: python run.py archive --restore-library
 
       - name: Render
+        env:
+          WANTED_LOOK: ${{ inputs.look }}
         run: |
           python run.py "$ID" \
             --voice-engine "$VOICE_ENGINE" \
-            --look "${{ inputs.look }}"
+            --look "$WANTED_LOOK"
           python run.py "$ID" --status
 
       # The bucket outlives the artifact: a render artifact is deleted

@@ -104,13 +104,16 @@ jobs:
         run: python run.py "$ID" --approve
 
       - name: Publish
+        env:
+          WHERE: ${{ inputs.where }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           ARGS="--publish"
-          case "${{ inputs.where }}" in
+          case "$WHERE" in
             youtube)   ARGS="$ARGS --no-instagram" ;;
             instagram) ARGS="$ARGS --instagram" ;;
           esac
-          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          if [ "$DRY_RUN" = "true" ]; then ARGS="$ARGS --dry-run"; fi
           python run.py "$ID" $ARGS
           python run.py "$ID" --status
 

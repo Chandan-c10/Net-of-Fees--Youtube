@@ -62,8 +62,10 @@ jobs:
         run: python run.py archive
 
       - name: Expire what has gone out and is past its age
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
+          if [ "$DRY_RUN" = "true" ]; then
             python run.py archive --prune --dry-run
           else
             python run.py archive --prune

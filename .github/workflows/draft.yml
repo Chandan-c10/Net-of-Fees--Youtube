@@ -96,13 +96,15 @@ jobs:
           echo "id=$(date -u +%Y%m%d)-$SLOT" >> "$GITHUB_OUTPUT"
 
       - name: Draft through Gate 1
+        env:
+          WANTED_RECIPE: ${{ inputs.recipe || 'story' }}
         id: draft
         env:
           ID: ${{ steps.ep.outputs.id }}
         run: |
           python run.py new --id "$ID" \
             --profile "$PROFILE" \
-            --recipe "${{ inputs.recipe || 'story' }}"
+            --recipe "$WANTED_RECIPE"
           python run.py "$ID" --stage script
           python run.py "$ID" --stage scrub
           python run.py "$ID" --status

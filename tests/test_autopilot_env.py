@@ -274,10 +274,15 @@ def _fake_genai(monkeypatch, failing: set[str] = frozenset()):
     fake_genai.Client = FakeClient
     fake_genai.types = fake_types
 
-    import google
+    # A whole fake package, not an attribute on the real one. The real
+    # google-genai is installed only where a story is actually written,
+    # so `import google` fails on the test runner -- which is how six
+    # of these passed here and failed in CI.
+    fake_google = _t.ModuleType("google")
+    fake_google.genai = fake_genai
+    monkeypatch.setitem(sys.modules, "google", fake_google)
     monkeypatch.setitem(sys.modules, "google.genai", fake_genai)
     monkeypatch.setitem(sys.modules, "google.genai.types", fake_types)
-    monkeypatch.setattr(google, "genai", fake_genai, raising=False)
     monkeypatch.setenv("GEMINI_API_KEY", "x")
     return asked, seen
 
@@ -684,3 +689,40 @@ def test_a_retired_groq_model_says_what_to_use_instead(monkeypatch):
         )
     else:
         raise AssertionError("a retired model was not reported")
+
+
+def test_no_workflow_pastes_an_input_into_a_script():
+    """A dispatch input must reach a script through `env`, never by
+    interpolation.
+
+    `wanted = \"\"\"<inputs.title>\"\"\"` sat inside a Python heredoc: a
+    title containing a quote would close the string it was pasted into
+    and run as code, on a runner holding every secret this project has.
+    Only someone with write access can dispatch a workflow, so it was
+    never open to the world -- but the habit is cheaper than the
+    reasoning about who can reach it.
+    """
+    import yaml
+
+    for path in sorted(WORKFLOWS.glob("*.yml")):
+        workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
+        for job in (workflow.get("jobs") or {}).values():
+            for step in job.get("steps", []):
+                found = PASTED_INPUT.findall(str(step.get("run", "")))
+                assert not found, (
+                    f"{path.name}, step {step.get('name', '?')!r} pastes "
+                    f"{found} into a script. Pass it through `env:` and "
+                    f"read the variable instead."
+                )
+
+
+PASTED_INPUT = re.compile(r"\$\{\{\s*(?:inputs|github\.event)\.[^}]+\}\}")
+
+
+def test_the_guard_recognises_the_shape_it_is_looking_for():
+    """So a passing suite means the check works, not that it is blind."""
+    bad = 'wanted = """${{ inputs.title }}""".strip()'
+    good = 'wanted = os.getenv("WANTED_TITLE", "").strip()'
+    assert PASTED_INPUT.search(bad)
+    assert not PASTED_INPUT.search(good)
+    assert PASTED_INPUT.search('if [ "${{ github.event.inputs.x }}" ]')

@@ -136,13 +136,22 @@ jobs:
                 "episodes")
           PY
 
+      # Every value from `inputs` reaches these scripts through `env`,
+      # never by interpolation. A title containing a quote would
+      # otherwise close the string it was pasted into and run as code,
+      # on a runner holding every secret this project has. Only someone
+      # with write access can dispatch a workflow, so this was never
+      # open to the world -- but a one-line habit is cheaper than the
+      # reasoning about who can reach it.
       - name: Choose the story
         id: pick
+        env:
+          WANTED_TITLE: ${{ inputs.title }}
         run: |
           python - <<'PY'
           import os, pathlib
           from pipeline import queue
-          wanted = """${{ inputs.title }}""".strip()
+          wanted = os.getenv("WANTED_TITLE", "").strip()
           title = wanted or queue.next_title()
           if not title:
               print("::error::the story queue is empty. Add titles to "
@@ -159,9 +168,10 @@ jobs:
         env:
           ID: ${{ steps.pick.outputs.id }}
           TITLE: ${{ steps.pick.outputs.title }}
+          WANTED_PROFILE: ${{ inputs.profile || 'storyboard_shorts' }}
         run: |
           python run.py new --id "$ID" --title "$TITLE" \
-            --profile "${{ inputs.profile || 'storyboard_shorts' }}" \
+            --profile "$WANTED_PROFILE" \
             --recipe story --force
           python run.py "$ID" --stage script --script-engine story --force
           python run.py "$ID" --stage scrub
