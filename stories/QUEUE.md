@@ -6,8 +6,22 @@ not been made yet, writes it, and renders it.
 A line starting with `#` is a comment. A title is "done" when an
 episode exists whose title matches it, so nothing is made twice.
 
-Add titles freely — this is the only thing the channel needs from you
-to keep running. Running out of titles is the one way it stops.
+**Keep about fourteen unmade titles here — roughly a week at two a day.**
+
+Not more, deliberately. A long queue is a commitment made with today's
+information that you will still be carrying out in three weeks, and it
+cannot answer what is being discussed by then. A short one lets every
+refill respond to the trend report and to which of your own videos
+actually held attention.
+
+Not fewer either: the low-queue mail fires at ten titles, so fourteen
+leaves two days between being told and being stuck — enough to read the
+candidates and choose, rather than copying whatever is at the top.
+
+`stories/CANDIDATES.md` is rewritten nightly with scored suggestions.
+Move the ones you want across. Nothing moves itself.
+
+Running out of titles is the one way the channel stops.
 
 ## Panchatantra
 
