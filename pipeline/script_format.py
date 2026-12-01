@@ -60,9 +60,34 @@ HOLD_WORDS = frozenset({
 })
 
 
+# A model told to "write IMAGE: same" writes it in full, after the label
+# it was already given: "IMAGE: IMAGE: same". The prompt then reads
+# "IMAGE: same", which is not a hold word, so the scene kept its own
+# picture and a provider was asked to draw the literal string. Seen in a
+# real story on 2026-12-01, in six scenes out of twenty-two. The
+# contract no longer invites it; this makes the parser proof against it,
+# because the next model will echo some label somewhere.
+_ECHOED_LABEL = re.compile(r"^\s*IMAGE\s*:\s*", re.IGNORECASE)
+
+
+def strip_echoed_label(prompt: str | None) -> str:
+    """Drop IMAGE: labels a model repeated inside its own value.
+
+    Only a label with its colon is removed, so a prompt that opens
+    "Image of a lion at dusk" is left exactly as written.
+    """
+    out = prompt or ""
+    while True:
+        trimmed = _ECHOED_LABEL.sub("", out, count=1)
+        if trimmed == out:
+            return out.strip()
+        out = trimmed
+
+
 def is_hold(prompt: str | None) -> bool:
     """Whether this scene keeps the picture the last one used."""
-    return (prompt or "").strip().strip(".").lower() in HOLD_WORDS
+    cleaned = strip_echoed_label(prompt)
+    return cleaned.strip().strip(".").lower() in HOLD_WORDS
 
 
 @dataclass
@@ -118,7 +143,7 @@ def parse(text: str) -> list[ParsedScene]:
                         f"line {lineno}: scene {current.index} has two IMAGE "
                         "lines. One scene is one picture; split the scene."
                     )
-                current.image = picture.group("prompt")
+                current.image = strip_echoed_label(picture.group("prompt"))
                 continue
             body.append(line)
 

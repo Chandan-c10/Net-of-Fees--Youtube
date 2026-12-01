@@ -473,9 +473,12 @@ SHAPE
   and the generator's free allowance is counted in pictures. It also
   gives a fable room to land -- three and a half seconds is a glimpse,
   not a scene.
-- Every scene has an IMAGE line, but it need not be a new picture.
-  Write "IMAGE: same" to keep the previous one. The camera moves
-  across a held picture, so it does not sit still.
+- Every scene has an IMAGE line, but it need not be a new picture. To
+  keep the previous picture, the whole value after IMAGE: is the single
+  word same -- the line reads exactly:
+      IMAGE: same
+  and nothing else. Do not repeat the word IMAGE inside the value. The
+  camera moves across a held picture, so it does not sit still.
 - Ask for a NEW picture when something has visibly changed: the place,
   the action, who is present, the time of day, or a thing the viewer
   has to see for the story to make sense.
@@ -503,6 +506,12 @@ IMAGE: <what this scene shows>
 <the narration for this scene>
 
 [SCENE 2]
+
+IMAGE: same
+
+<the narration for this scene, in the same picture as scene 1>
+
+[SCENE 3]
 
 IMAGE: ...
 

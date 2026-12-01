@@ -201,3 +201,71 @@ def test_holding_cuts_the_pictures_a_story_needs():
     assert without == 6
     assert with_hold == 3, "a six-scene story needing three pictures"
     assert len(result["held"]) == 3
+
+
+# ---- a model that echoes the label it was given ------------------------
+#
+# Found by generating a real story on 2026-12-01: Gemini wrote
+# "IMAGE: IMAGE: same" in six scenes out of twenty-two, because the
+# contract said to write "IMAGE: same" and it wrote exactly that after
+# the label. Every one of those scenes would have had a picture drawn
+# from the literal string "IMAGE: same".
+
+
+def _one_scene(image):
+    return f"""# T
+
+[SCENE 1]
+
+IMAGE: a jackal beside a drum
+
+He found a drum in the grass.
+
+[SCENE 2]
+
+IMAGE: {image}
+
+He struck it once and listened.
+"""
+
+
+def test_an_echoed_label_is_still_a_hold():
+    from pipeline.script_format import is_hold, parse
+
+    for written in ("IMAGE: same", "image: same", "IMAGE:same",
+                    "IMAGE: IMAGE: same", "Image : Same"):
+        scenes = parse(_one_scene(written))
+        assert is_hold(scenes[1].image), f"{written!r} should hold"
+
+
+def test_an_echoed_label_is_stripped_from_a_real_prompt():
+    from pipeline.script_format import is_hold, parse
+
+    scenes = parse(_one_scene("IMAGE: a lion on a warm rock"))
+    assert scenes[1].image == "a lion on a warm rock"
+    assert not is_hold(scenes[1].image)
+
+
+def test_a_prompt_that_merely_starts_with_the_word_image_is_untouched():
+    """"Image of a lion" is a description, not a label."""
+    from pipeline.script_format import parse
+
+    scenes = parse(_one_scene("Image of a lion at dusk, 3D animated film still"))
+    assert scenes[1].image == "Image of a lion at dusk, 3D animated film still"
+
+
+def test_is_hold_takes_the_echoed_form_directly():
+    from pipeline.script_format import is_hold
+
+    assert is_hold("IMAGE: same")
+    assert is_hold("IMAGE: IMAGE: unchanged")
+    assert not is_hold("IMAGE: a lion")
+    assert not is_hold("")
+    assert not is_hold(None)
+
+
+def test_the_contract_does_not_invite_the_echo():
+    from pipeline.stages.script_gen import STORY_CONTRACT as contract
+
+    assert "Do not repeat the word IMAGE inside the value" in contract
+    assert 'Write "IMAGE: same" to keep' not in contract
