@@ -27,14 +27,34 @@ def approved(mode="manual", published=False, after=None) -> Manifest:
 # ---- slots ------------------------------------------------------------
 
 
-@pytest.mark.parametrize("at,expect_hour", [("06:00", 8), ("09:00", 19)])
-def test_the_next_slot_is_the_next_one_today(at, expect_hour):
-    now = datetime.fromisoformat(f"2026-11-04 {at}").replace(tzinfo=CHANNEL_TZ)
-    assert schedule.next_slot(now).hour == expect_hour
+def test_the_next_slot_is_the_next_one_today():
+    """Read from the configuration rather than restating it.
+
+    These hardcoded 08:30 and 19:30, so moving the channel to 07:00 and
+    18:00 failed two tests that were not about the change -- and would
+    have failed again at the next change, for the same non-reason.
+    """
+    from pipeline.config import PUBLISH_SLOTS
+
+    first_hour, first_minute = PUBLISH_SLOTS[0]
+    before_first = datetime.fromisoformat(
+        "2026-11-04 00:30").replace(tzinfo=CHANNEL_TZ)
+    assert schedule.next_slot(before_first).hour == first_hour
+    assert schedule.next_slot(before_first).minute == first_minute
+
+    just_after_first = datetime.fromisoformat("2026-11-04 00:00").replace(
+        tzinfo=CHANNEL_TZ, hour=first_hour, minute=first_minute) \
+        + timedelta(minutes=1)
+    assert schedule.next_slot(just_after_first).hour == PUBLISH_SLOTS[1][0]
 
 
 def test_after_the_last_slot_it_rolls_to_tomorrow():
-    now = datetime.fromisoformat("2026-11-04 20:00").replace(tzinfo=CHANNEL_TZ)
+    from pipeline.config import PUBLISH_SLOTS
+
+    last_hour, last_minute = PUBLISH_SLOTS[-1]
+    now = datetime.fromisoformat("2026-11-04 00:00").replace(
+        tzinfo=CHANNEL_TZ, hour=last_hour, minute=last_minute) \
+        + timedelta(minutes=1)
     assert schedule.next_slot(now).day == 5
 
 
@@ -119,3 +139,91 @@ def test_an_approved_episode_shows_as_ready_to_publish():
     summary = {"stages": {}, "published": False, "gate_1": True,
                "gate_2": True, "gate_1_blockers": [], "gate_2_blockers": []}
     assert standing_of(summary, False).label == "ready to publish"
+
+
+# ---- let YouTube do the timing ----------------------------------------
+#
+# A runner cannot be relied on to start at a particular minute: GitHub
+# ran these schedules five to ten hours late this month. An upload can
+# carry the moment it should go live, and YouTube releases it then
+# whether anything of ours is running or not.
+
+
+class _Manifest:
+    publish_after = ""
+
+
+def test_no_release_time_unless_it_was_asked_for(monkeypatch):
+    from pipeline.stages import upload
+
+    monkeypatch.delenv("YOUTUBE_SCHEDULE", raising=False)
+    monkeypatch.setenv("YOUTUBE_PRIVACY", "public")
+    assert upload.release_at(_Manifest()) == ""
+
+
+def test_a_private_channel_is_never_given_a_release_time(monkeypatch):
+    """publishAt on something meant to stay private would publish it."""
+    from pipeline.stages import upload
+
+    monkeypatch.setenv("YOUTUBE_SCHEDULE", "1")
+    monkeypatch.setenv("YOUTUBE_PRIVACY", "private")
+    assert upload.release_at(_Manifest()) == ""
+
+
+def test_the_release_time_is_the_next_free_slot(monkeypatch):
+    import datetime as dt
+
+    from pipeline.stages import upload
+
+    monkeypatch.setenv("YOUTUBE_SCHEDULE", "1")
+    monkeypatch.setenv("YOUTUBE_PRIVACY", "public")
+    monkeypatch.setenv("PUBLISH_SLOTS", "07:00,18:00")
+    when = upload.release_at(_Manifest())
+    assert when.endswith("Z"), "YouTube wants RFC3339 in UTC"
+    parsed = dt.datetime.strptime(when, "%Y-%m-%dT%H:%M:%SZ")
+    assert parsed.minute in (0, 30)
+    assert parsed > dt.datetime.utcnow(), "a slot already past would publish now"
+
+
+def test_an_episode_keeps_the_slot_it_was_given(monkeypatch):
+    """Re-running upload must not move a video to a later slot."""
+    from pipeline.stages import upload
+
+    monkeypatch.setenv("YOUTUBE_SCHEDULE", "1")
+    monkeypatch.setenv("YOUTUBE_PRIVACY", "public")
+
+    class Booked:
+        publish_after = "2026-12-25T07:00:00+05:30"
+
+    assert upload.release_at(Booked()) == "2026-12-25T01:30:00Z"
+
+
+def test_two_episodes_never_share_a_slot():
+    """Two videos at one time is two at once and then a silent day."""
+    import datetime as dt
+
+    from pipeline import schedule
+
+    taken, seen = set(), []
+    for _ in range(6):
+        slot = schedule.free_slot(taken=taken)
+        key = slot.astimezone(dt.UTC).strftime("%Y-%m-%dT%H:%M")
+        assert key not in taken
+        taken.add(key)
+        seen.append(key)
+    assert len(set(seen)) == 6
+
+
+def test_a_slot_already_claimed_is_skipped():
+    import datetime as dt
+
+    from pipeline import schedule
+    from pipeline.config import CHANNEL_TZ
+
+    first = schedule.free_slot(taken=set())
+    key = first.astimezone(dt.UTC).strftime("%Y-%m-%dT%H:%M")
+    second = schedule.free_slot(taken={key})
+    assert second > first
+    from pipeline.config import PUBLISH_SLOTS
+    assert (second.astimezone(CHANNEL_TZ).hour,
+            second.astimezone(CHANNEL_TZ).minute) in PUBLISH_SLOTS

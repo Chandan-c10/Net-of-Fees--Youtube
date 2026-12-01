@@ -71,6 +71,8 @@ jobs:
       AUTO_APPROVE_GATE_1: ${{ vars.AUTO_APPROVE_GATE_1 || secrets.AUTO_APPROVE_GATE_1 }}
       AUTO_APPROVE_GATE_2: ${{ vars.AUTO_APPROVE_GATE_2 || secrets.AUTO_APPROVE_GATE_2 }}
       YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || secrets.YOUTUBE_PRIVACY }}
+      YOUTUBE_SCHEDULE: ${{ vars.YOUTUBE_SCHEDULE || secrets.YOUTUBE_SCHEDULE }}
+      PUBLISH_SLOTS: ${{ vars.PUBLISH_SLOTS || secrets.PUBLISH_SLOTS }}
       SMTP_HOST: ${{ secrets.SMTP_HOST || vars.SMTP_HOST }}
       SMTP_PORT: ${{ secrets.SMTP_PORT || vars.SMTP_PORT }}
       SMTP_USER: ${{ secrets.SMTP_USER || vars.SMTP_USER }}

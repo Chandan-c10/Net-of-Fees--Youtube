@@ -86,6 +86,32 @@ def default_privacy() -> str:
     return choice if choice in PRIVACY_CHOICES else "private"
 
 
+def release_at(m) -> str:
+    """When YouTube should make this video public, as RFC3339, or "".
+
+    Empty unless the owner asked for timed release and the episode is
+    meant to be public: setting publishAt on something that should stay
+    private would publish it.
+    """
+    import os
+    if os.getenv("YOUTUBE_SCHEDULE", "").strip().lower() not in (
+            "1", "true", "yes", "on"):
+        return ""
+    if default_privacy() != "public":
+        return ""
+    from ..schedule import free_slot
+    when = getattr(m, "publish_after", "") or ""
+    if when:
+        try:
+            import datetime as dt
+            return dt.datetime.fromisoformat(when).astimezone(
+                dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+        except ValueError:
+            pass
+    import datetime as dt
+    return free_slot().astimezone(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def normalise_privacy(value: str | None) -> str:
     """The privacy status to upload with, or a refusal.
 
@@ -506,6 +532,16 @@ def run(ep: Episode, m: Manifest, dry_run: bool = False,
             log.info(f"previous attempt had already landed as {found}")
             return
 
+    # Let YouTube do the timing. A runner cannot be relied on to start
+    # at a particular minute -- GitHub ran these schedules five to ten
+    # hours late this month -- but an upload can carry the moment it
+    # should go live, and YouTube releases it then whether anything of
+    # ours is running or not. The video is uploaded private and becomes
+    # public by itself.
+    release = release_at(m)
+    if release:
+        privacy = "private"
+
     body = {
         "snippet": {
             "title": m.title[:100],
@@ -516,6 +552,7 @@ def run(ep: Episode, m: Manifest, dry_run: bool = False,
         "status": {
             "privacyStatus": privacy,
             "selfDeclaredMadeForKids": False,
+            **({"publishAt": release} if release else {}),
         },
     }
     media = MediaFileUpload(str(ep.video), chunksize=8 * 1024 * 1024, resumable=True)
@@ -543,7 +580,7 @@ def run(ep: Episode, m: Manifest, dry_run: bool = False,
     # everything private?" took a web search to answer because nothing
     # recorded what each upload had actually asked for.
     row.update(status="posted", external_id=video_id, posted_at=_now(),
-               privacy=privacy)
+               privacy=privacy, publish_at=release or "")
     m.published_at = row["posted_at"]
     m.mark_done("upload", video_id=video_id, privacy=privacy,
                 tags=len(tags), channel=channel,

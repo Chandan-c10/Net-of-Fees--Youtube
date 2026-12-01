@@ -13,7 +13,7 @@ is the whole design.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from .config import CHANNEL_TZ, MAX_QUEUE_DAYS, PUBLISH_SLOTS
 
@@ -24,6 +24,55 @@ def slots_for(day: datetime) -> list[datetime]:
         day.replace(hour=hour, minute=minute, second=0, microsecond=0)
         for hour, minute in PUBLISH_SLOTS
     ]
+
+
+def taken_slots(target=None) -> set[str]:
+    """Release times already claimed by an episode, from the record.
+
+    Read from storage rather than from a counter, because a counter is
+    a second place for the truth to live and a runner is destroyed
+    after every run.
+    """
+    import json
+
+    from . import archive
+    target = target or archive.Target()
+    if not target.configured:
+        return set()
+    out = set()
+    try:
+        rows = archive._list_objects(target)
+    except Exception:
+        return set()
+    for eid in sorted({k.split("/")[1] for k, _s, _m in rows
+                       if k.startswith("record/")}):
+        try:
+            data = json.loads(archive.read_object(
+                archive.record_key(eid, "manifest.json"), target))
+        except Exception:
+            continue
+        for row in data.get("platform_posts") or []:
+            if row.get("publish_at"):
+                out.add(row["publish_at"][:16])
+    return out
+
+
+def free_slot(after: datetime | None = None, taken: set[str] | None = None,
+              ahead: int = MAX_QUEUE_DAYS) -> datetime:
+    """The first slot at or after `after` that nothing else has claimed.
+
+    Two videos handed the same release time is two videos arriving at
+    once and then a silent day -- which is exactly what a buffer is
+    meant to prevent. Each new episode takes the next free one, so a
+    run that is hours late still lands in its own slot.
+    """
+    taken = taken if taken is not None else taken_slots()
+    slot = next_slot(after)
+    for _ in range(max(1, ahead) * len(PUBLISH_SLOTS) + 1):
+        if slot.astimezone(UTC).strftime("%Y-%m-%dT%H:%M") not in taken:
+            return slot
+        slot = next_slot(slot)
+    return slot
 
 
 def next_slot(after: datetime | None = None) -> datetime:
