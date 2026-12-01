@@ -127,29 +127,48 @@ def outro_line() -> str:
     return DEFAULT_OUTRO if raw is None else raw.strip()
 
 
-def add_outro(scenes: list, default_voice: str | None = None) -> bool:
-    """Append the closing line as a scene of its own. True if added.
+MORAL_OPENING = "the moral of the story"
 
-    It carries the previous scene's picture prompt rather than one of
-    its own, so the closing shot is the one the story ended on and no
-    extra drawing is asked of a generator that is often out of quota.
+
+def add_outro(scenes: list, default_voice: str | None = None) -> bool:
+    """Put the closing line in, before the moral. True if added.
+
+    Before the moral, not after it. The last words a viewer hears should
+    belong to the story -- a video that ends "subscribe for more" ends
+    on an errand, and the lesson it spent ninety seconds earning is the
+    second-to-last thing said instead of the last.
+
+    It carries the neighbouring scene's picture rather than one of its
+    own, so no extra drawing is asked of a generator that is often out
+    of quota.
 
     Idempotent: re-running the script stage must not stack three
-    subscribe lines on the end of an episode.
+    subscribe lines into an episode.
     """
     line = outro_line()
     if not line or not scenes:
         return False
-    if scenes[-1].text.strip() == line:
+    if any(s.text.strip() == line for s in scenes):
         return False
-    last = scenes[-1]
-    scenes.append(Scene(
-        index=last.index + 1,
+
+    # Slot it in front of the moral when there is one; otherwise it can
+    # only go last, which is better than not asking at all.
+    at = len(scenes)
+    for i, scene in enumerate(scenes):
+        if scene.text.strip().lower().startswith(MORAL_OPENING):
+            at = i
+            break
+    neighbour = scenes[at - 1] if at else scenes[0]
+    scenes.insert(at, Scene(
+        index=0,                       # renumbered below
         text=line,
-        visual_spec=dict(getattr(last, "visual_spec", {}) or {}),
-        image_prompt=getattr(last, "image_prompt", "") or "",
-        voice=getattr(last, "voice", None) or default_voice,
+        visual_spec=dict(getattr(neighbour, "visual_spec", {}) or {}),
+        image_prompt=getattr(neighbour, "image_prompt", "") or "",
+        voice=getattr(neighbour, "voice", None) or default_voice,
     ))
+    # Scene numbers must run 1..n with no gaps, and an insert breaks that.
+    for number, scene in enumerate(scenes, start=1):
+        scene.index = number
     return True
 
 
@@ -239,8 +258,14 @@ def _check_hook(scenes, profile=None) -> None:
     if not scenes:
         raise StageError("script produced no scenes")
     first = scenes[0].text.lower()
+    # Dropping the mandated "Once upon a time" opening does not mean the
+    # model stops reaching for a formula -- it reaches for a worse one.
+    # These are the replacements to expect: an opening that announces
+    # the story rather than starting inside it.
     banned = ("in this video", "today we", "we're going to", "we are going to",
-              "let's look at", "before we begin", "hi guys", "welcome back")
+              "let's look at", "before we begin", "hi guys", "welcome back",
+              "in this story", "what happened next", "you won't believe",
+              "this is the story of", "let me tell you", "have you ever")
     for phrase in banned:
         if phrase in first:
             raise StageError(
@@ -392,8 +417,29 @@ describe the scenery.
 
 TELLING
 
-- Open with "Once upon a time" or an equally plain opening. No preamble,
+- Open on the strongest moment of curiosity. Name a stake, a secret or
+  something that does not add up, in the first sentence. No preamble,
   no "in this video", no addressing the viewer.
+- The opening must NEVER give away the moral, the twist, or the answer
+  to the question it raises. "His greatest enemy was his own pride"
+  states the lesson at second three and leaves nothing to discover.
+  "The ducks had a plan to carry him away. It needed one thing from
+  him: silence." poses the question instead.
+- "Once upon a time" is allowed where it genuinely fits, but it is no
+  longer the default. The fable voice lives in the sentences after the
+  opening, not in the opening itself.
+- Build before you reveal. Let the audience see the choice being made,
+  or the trick being set, before they see what it costs. A story whose
+  ending is obvious at the halfway mark has nothing left to hold them.
+- Characters should be clever, not lucky. A fable turns on a decision
+  someone makes -- a deception, a misjudgement, a moment of pride --
+  and the ending should feel earned by that decision rather than
+  handed down.
+- Darkness comes from consequence, never from description. Betrayal,
+  loss, a friend who does not come back, a king who loses everything:
+  all fine. Graphic injury, gore, and dwelling on how something died:
+  not. The viewer should feel the consequence without being shown the
+  violence.
 - Short, plain sentences. This is heard once, not read.
 - Use dialogue. "O King!" said the rabbit. It carries character faster
   than description.

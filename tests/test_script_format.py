@@ -246,12 +246,13 @@ def _scene(index, text, image="a jackal beside a drum"):
                  voice="chandan_en")
 
 
-def test_every_script_ends_with_the_subscribe_line(monkeypatch):
+def test_a_script_without_a_moral_ends_with_the_subscribe_line(monkeypatch):
+    """With no moral to protect, last is the only place it can go."""
     from pipeline.stages.script_gen import add_outro, outro_line
 
     monkeypatch.delenv("OUTRO_LINE", raising=False)
-    scenes = [_scene(1, "Once upon a time."),
-              _scene(2, "The moral of the story. Be kind.")]
+    scenes = [_scene(1, "The ducks lifted the stick."),
+              _scene(2, "They flew without a word.")]
     assert add_outro(scenes) is True
     assert scenes[-1].text == outro_line()
     assert scenes[-1].index == 3
@@ -535,3 +536,84 @@ def test_blocked_language_stops_the_episode(tmp_path, monkeypatch):
 
     with pytest.raises(ValidationError, match="advertising"):
         script_gen.run(ep, m, engine="story", profile=_KidsProfile())
+
+
+# ---- the last words belong to the story -------------------------------
+
+
+def _scenes(*texts):
+    from pipeline.manifest import Scene
+
+    return [Scene(index=i + 1, text=t, visual_spec={}, image_prompt="a lion",
+                  voice="chandan_en") for i, t in enumerate(texts)]
+
+
+def test_the_subscribe_line_comes_before_the_moral(monkeypatch):
+    """A video that ends "subscribe for more" ends on an errand, and
+    the lesson it spent ninety seconds earning is the second-to-last
+    thing said instead of the last."""
+    from pipeline.stages.script_gen import add_outro, outro_line
+
+    monkeypatch.delenv("OUTRO_LINE", raising=False)
+    scenes = _scenes("A lion lived alone.", "He learned to share.",
+                     "The moral of the story. Kindness is repaid.")
+    assert add_outro(scenes, "chandan_en") is True
+    assert scenes[-1].text.startswith("The moral"), "the moral must land last"
+    assert scenes[-2].text == outro_line()
+
+
+def test_scene_numbers_still_run_without_gaps(monkeypatch):
+    """Inserting breaks 1..n, and the parser refuses gaps."""
+    from pipeline.stages.script_gen import add_outro
+
+    monkeypatch.delenv("OUTRO_LINE", raising=False)
+    scenes = _scenes("One.", "Two.", "The moral of the story. Be kind.")
+    add_outro(scenes, "chandan_en")
+    assert [s.index for s in scenes] == [1, 2, 3, 4]
+
+
+def test_running_twice_still_adds_one(monkeypatch):
+    from pipeline.stages.script_gen import add_outro
+
+    monkeypatch.delenv("OUTRO_LINE", raising=False)
+    scenes = _scenes("One.", "The moral of the story. Be kind.")
+    add_outro(scenes, "chandan_en")
+    add_outro(scenes, "chandan_en")
+    assert len(scenes) == 3
+
+
+# ---- the opening starts inside the story ------------------------------
+
+
+def test_the_contract_asks_for_curiosity_not_a_formula():
+    from pipeline.stages.script_gen import STORY_CONTRACT as contract
+
+    assert "strongest moment of curiosity" in contract
+    assert "NEVER give away the moral" in contract
+    assert 'Open with "Once upon a time"' not in contract, (
+        "the mandated opening was dropped deliberately"
+    )
+    assert "Once upon a time" in contract, "but it is allowed, not banned"
+
+
+def test_replacement_cliches_are_refused():
+    """Dropping one formula installs a worse one unless forbidden."""
+    import pytest
+
+    from pipeline.errors import StageError
+    from pipeline.stages.script_gen import _check_hook
+
+    for opening in ("In this story, you will discover a clever jackal.",
+                    "What happened next will surprise you.",
+                    "Let me tell you about a lion.",
+                    "Have you ever wondered why crows gather?"):
+        with pytest.raises(StageError, match="must state the finding"):
+            _check_hook(_scenes(opening, "More."), _Profile)
+
+
+def test_a_real_opening_passes():
+    from pipeline.stages.script_gen import _check_hook
+
+    _check_hook(_scenes(
+        "The ducks had a plan to carry him away. It needed silence.",
+        "More."), _Profile)
