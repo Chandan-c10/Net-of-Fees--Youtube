@@ -388,6 +388,15 @@ TELLING
   audience is roughly three adults to every two children, so plainness
   is for clarity, not for talking down. An adult should find it worth
   their minute; a child should never be lost.
+- The audience is American and mostly has not met these stories. Use
+  plain modern English and American spelling. A word that belongs to
+  the story's own world -- a brahmin, a banyan, a jackal -- is kept,
+  because changing it would be telling a different story, but the
+  sentence around it must make its meaning obvious the first time:
+  "a brahmin, a holy man, lived at the edge of the village". Never a
+  glossary, never an aside: the story explains itself as it goes.
+- Do not assume the moral is familiar. These are read as new stories,
+  not as remembered ones.
 - End with the moral, stated in exactly this form, as its own scene:
   "The moral of the story. <the lesson>."
 
