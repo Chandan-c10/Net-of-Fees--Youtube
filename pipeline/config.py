@@ -42,7 +42,12 @@ def env_float(name: str, default: float) -> float:
 
 # All timestamps are stored UTC. Slot times are expressed in this zone and
 # converted on write -- architecture doc, section 24.
-CHANNEL_TZ = ZoneInfo(os.getenv("CHANNEL_TZ", "Asia/Kolkata"))
+# The audience's timezone, not the operator's. The channel targets the
+# United States -- the decision made at the start of this project, worth
+# five to ten times on RPM against an India-only audience -- so slots
+# are expressed in Eastern time, where the largest share of US viewers
+# are. Set CHANNEL_TZ to change who the schedule is aimed at.
+CHANNEL_TZ = ZoneInfo(os.getenv("CHANNEL_TZ", "America/New_York"))
 
 
 def _parse_slots(raw: str) -> tuple[tuple[int, int], ...]:
@@ -71,7 +76,28 @@ def _parse_slots(raw: str) -> tuple[tuple[int, int], ...]:
     return tuple(sorted(set(slots)))
 
 
-PUBLISH_SLOTS = _parse_slots(os.getenv("PUBLISH_SLOTS", "08:30,19:30"))
+# Noon and 7pm Eastern.
+#
+# Chosen against the published studies rather than by habit: the
+# strongest windows for short video are weekday late morning to early
+# afternoon, and evening, in the audience's own timezone. Noon sits in
+# the first; 7pm sits in the second, which is the stronger of the two.
+#
+# In Indian time that is 22:30 and 05:30 -- which is why the schedule
+# is written in the viewer's timezone and not the operator's. Nobody
+# should have to do that arithmetic to know when a video goes out.
+#
+# PROVISIONAL. Every one of those studies says "the audience's
+# timezone", and nobody here knows yet where this audience is --
+# English-language Indian folklore could be India-heavy or diaspora-
+# heavy, and those want different hours. YouTube answers it exactly,
+# in Audience -> "when your viewers are on YouTube", once the analytics
+# scope is granted. Replace these with what that says; it is worth more
+# than any study of somebody else's channel.
+#
+# Exact, whatever the runner does: the upload carries the time and
+# YouTube releases the video itself.
+PUBLISH_SLOTS = _parse_slots(os.getenv("PUBLISH_SLOTS", "12:00,19:00"))
 
 # Kept for anything that still names them individually.
 MORNING_SLOT = PUBLISH_SLOTS[0]

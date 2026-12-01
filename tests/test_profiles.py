@@ -206,13 +206,33 @@ def test_the_audience_is_stated_not_inferred():
         )
 
 
-def test_the_tags_do_not_lead_with_who_it_is_not_for():
-    """YouTube shows the first three above the title."""
+def test_the_leading_tags_are_what_an_american_viewer_types():
+    """YouTube shows the first three above the title.
+
+    "#panchatantra" led until the channel was aimed at the United
+    States, where almost nobody searches for it. It still belongs on
+    the video -- it names the collection honestly -- but not in the
+    three slots that have to do the finding.
+    """
     import profiles
 
-    leading = profiles.load("storyboard_shorts").HASHTAGS[:3]
-    assert "#storiesforkids" not in leading
-    assert "#panchatantra" in leading
+    tags = profiles.load("storyboard_shorts").HASHTAGS
+    leading = tags[:3]
+    assert "#storiesforkids" not in leading, "leads with who it is not for"
+    assert "#panchatantra" not in leading, "leads with an unfamiliar word"
+    assert "#fables" in leading
+    assert "#panchatantra" in tags, "the collection must still be credited"
+
+
+def test_the_schedule_is_in_the_audiences_timezone():
+    """Not the operator's. The channel targets the United States."""
+    from pipeline.config import CHANNEL_TZ, PUBLISH_SLOTS
+
+    assert "America" in str(CHANNEL_TZ)
+    hours = [h for h, _ in PUBLISH_SLOTS]
+    assert all(10 <= h <= 21 for h in hours), (
+        f"{hours} are not inside the windows the studies name"
+    )
 
 
 def test_the_contract_writes_for_both_halves():

@@ -19,7 +19,7 @@ MOTION = "kenburns"
 # illustration at the same time. One source now, and it is this one.
 IMAGE_STYLE = (
     "3D animated film still, stylised character animation, "
-    "soft global illumination, warm saturated colour, "
+    "soft global illumination, warm saturated color, "
     "rounded shapes, shallow depth of field"
 )
 
@@ -28,22 +28,29 @@ IMAGE_STYLE = (
 # YouTube shows the first three above the title, so those three have to
 # earn their place: they name the collection, the kind of story, and
 # who it is for.
-# Ordered for an audience of roughly three adults to every two
-# children. The first three are what YouTube shows above the title, so
-# they lead with the collection and the form rather than with who it is
-# for -- "storiesforkids" first was telling the larger half of the
-# audience the video was not for them.
+# Ordered for an American audience of roughly three adults to every two
+# children. The first three are what YouTube shows above the title.
+#
+# "#panchatantra" led until the channel was aimed at the United States,
+# where almost nobody is searching for it -- it names the collection
+# honestly and belongs here, but not in the three slots that have to do
+# the finding. "#fables" and "#folktales" are what an American viewer
+# actually types.
 HASHTAGS = (
-    "#panchatantra", "#fables", "#moralstories",
-    "#folktales", "#shortstories", "#storytime",
-    "#animalstories", "#storiesforkids", "#bedtimestories",
-    "#moralstory", "#englishstories", "#storiesinenglish",
+    "#fables", "#folktales", "#moralstories",
+    "#storytime", "#shortstories", "#animalstories",
+    "#panchatantra", "#aesop", "#bedtimestories",
+    "#storiesforkids", "#moralstory", "#englishstories",
 )
 
 # Appended to the title, because a title that says only "The Monkey and
 # the Crocodile" competes with every other telling of it. The suffix is
 # what somebody actually types.
-TITLE_SUFFIX = "Panchatantra | A Moral Story in English"
+# Leads with what it is, then names the collection. "Panchatantra"
+# alone tells an American viewer nothing about whether they want to
+# watch; "An Ancient Fable" does, and the collection still gets its
+# credit.
+TITLE_SUFFIX = "An Ancient Fable | Panchatantra Moral Story"
 
 # Roughly three adults to every two children. Stated rather than
 # inferred from hashtags, because it decides how the story is
