@@ -39,10 +39,10 @@ audience is watching once the analytics scope is granted, and that
 answer beats any study of somebody else's channel.
 
 **When a runner starts is not when a video appears.** GitHub runs
-free-tier schedules five to ten hours late. With `YOUTUBE_SCHEDULE`
-set, the upload carries its release time and **YouTube publishes it at
-the exact minute**, whether or not anything of ours is running. Without
-it, a video appears whenever its run happens to finish.
+free-tier schedules five to ten hours late. The upload carries its
+release time, so **YouTube publishes it at the exact minute**, whether
+or not anything of ours is running. Set `YOUTUBE_SCHEDULE=0` to go back
+to publishing the moment a run finishes.
 
 ---
 
@@ -95,7 +95,7 @@ word "true" out of every line a run prints.
 | `R2_RETAIN_DAYS` | 7 | how long a published video is kept |
 | `R2_IMAGE_RETAIN_DAYS` | 1 | how long the picture library is kept |
 | `IMAGE_STYLE` | from the profile | **overrides the profile when set** |
-| `YOUTUBE_SCHEDULE` | off | upload private with an exact release time |
+| `YOUTUBE_SCHEDULE` | **on** | upload private, let YouTube release it at the slot. `0` publishes immediately |
 | `PUBLISH_SLOTS` | `12:00,19:00` | release times, in `CHANNEL_TZ` |
 | `CHANNEL_TZ` | `America/New_York` | whose clock the slots mean |
 | `QUEUE_LOW_AT` | 10 | when the mail starts proposing new stories |

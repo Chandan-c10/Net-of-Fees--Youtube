@@ -94,8 +94,15 @@ def release_at(m) -> str:
     private would publish it.
     """
     import os
-    if os.getenv("YOUTUBE_SCHEDULE", "").strip().lower() not in (
-            "1", "true", "yes", "on"):
+    # On by default now. It was shipped off so the code could be read
+    # before it was trusted with a channel that had published on time
+    # for a week; the owner has since turned it on deliberately.
+    #
+    # Set YOUTUBE_SCHEDULE=0 to go back to publishing the moment a run
+    # finishes, which needs no deploy -- a repository variable is the
+    # fastest way to undo this if a release time ever misbehaves.
+    if os.getenv("YOUTUBE_SCHEDULE", "1").strip().lower() in (
+            "0", "false", "no", "off"):
         return ""
     if default_privacy() != "public":
         return ""

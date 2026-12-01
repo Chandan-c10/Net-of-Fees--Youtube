@@ -153,10 +153,22 @@ class _Manifest:
     publish_after = ""
 
 
-def test_no_release_time_unless_it_was_asked_for(monkeypatch):
+def test_a_public_channel_schedules_by_default(monkeypatch):
+    """On by default since the owner turned it on. A runner's start
+    time stops deciding when a video appears."""
     from pipeline.stages import upload
 
     monkeypatch.delenv("YOUTUBE_SCHEDULE", raising=False)
+    monkeypatch.setenv("YOUTUBE_PRIVACY", "public")
+    assert upload.release_at(_Manifest()).endswith("Z")
+
+
+def test_it_can_be_turned_off_without_a_deploy(monkeypatch):
+    """A repository variable is the fastest way to undo this if a
+    release time ever misbehaves."""
+    from pipeline.stages import upload
+
+    monkeypatch.setenv("YOUTUBE_SCHEDULE", "0")
     monkeypatch.setenv("YOUTUBE_PRIVACY", "public")
     assert upload.release_at(_Manifest()) == ""
 
@@ -165,7 +177,7 @@ def test_a_private_channel_is_never_given_a_release_time(monkeypatch):
     """publishAt on something meant to stay private would publish it."""
     from pipeline.stages import upload
 
-    monkeypatch.setenv("YOUTUBE_SCHEDULE", "1")
+    monkeypatch.delenv("YOUTUBE_SCHEDULE", raising=False)
     monkeypatch.setenv("YOUTUBE_PRIVACY", "private")
     assert upload.release_at(_Manifest()) == ""
 
