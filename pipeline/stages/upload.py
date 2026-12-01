@@ -387,7 +387,13 @@ def _credentials(channel: str = "default"):
             f"  Run: python run.py connect --channel {channel}\n"
             f"  See README, 'Several channels from one install'."
         )
-    creds = Credentials.from_authorized_user_file(str(token_path), SCOPES)
+    # Loaded with the scopes the token was actually granted, not with
+    # the scopes this process would like to have. Passing a wider list
+    # makes the refresh itself fail -- "invalid_scope: Bad Request" --
+    # and that killed a scheduled run on 2026-12-01: an opt-in meant to
+    # read view counts took down the refresh that uploading depends on.
+    # A read-only extra must never be able to stop publishing.
+    creds = Credentials.from_authorized_user_file(str(token_path))
     if creds.expired and creds.refresh_token:
         creds.refresh(Request())
         token_path.write_text(creds.to_json(), encoding="utf-8")

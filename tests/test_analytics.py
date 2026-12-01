@@ -154,3 +154,139 @@ def test_figures_are_stored_where_nothing_expires():
     key = analytics.analytics_key("panch01")
     assert key.startswith("record/")
     assert archive.is_permanent(key)
+
+
+def _auth_tool():
+    """The consent tool, imported by path -- tools/ is not a package."""
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parent.parent / "tools" / "youtube_auth.py"
+    spec = importlib.util.spec_from_file_location("youtube_auth_probe", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module, path
+
+
+def test_consent_asks_for_exactly_what_the_pipeline_will_use():
+    """Two scope lists is one too many.
+
+    The tool kept its own copy, which knew about YOUTUBE_PLAYLISTS and
+    had never heard of YOUTUBE_ANALYTICS. So the documented fix -- set
+    YOUTUBE_ANALYTICS=1, then re-authorise -- ran a flow that asked for
+    the upload scope alone and saved a token that could not read
+    analytics. Nothing raised; the grant just never happened, and the
+    operator set the variable three times before it was found.
+    """
+    from pipeline.stages import upload
+
+    module, path = _auth_tool()
+    assert module.wanted_scopes is upload.wanted_scopes, (
+        "the tool must use the pipeline's scope list, not its own"
+    )
+    source = path.read_text(encoding="utf-8")
+    for own in ("UPLOAD_SCOPE =", "PLAYLIST_SCOPE =", "ANALYTICS_SCOPE ="):
+        assert own not in source, f"the tool defines {own} again; it will drift"
+
+
+def test_the_opt_in_reaches_the_consent_screen(monkeypatch):
+    """The variable has to change what consent asks for, or it is decoration."""
+    from pipeline.stages import upload
+
+    module, _ = _auth_tool()
+    monkeypatch.delenv("YOUTUBE_ANALYTICS", raising=False)
+    assert upload.ANALYTICS_SCOPE not in module.wanted_scopes()
+
+    monkeypatch.setenv("YOUTUBE_ANALYTICS", "1")
+    assert upload.ANALYTICS_SCOPE in module.wanted_scopes(), (
+        "YOUTUBE_ANALYTICS=1 must widen the consent request"
+    )
+
+
+def _fake_google(monkeypatch, granted):
+    """Stand in for google-auth, which is installed only where the
+    pipeline actually talks to YouTube. A test that imports google
+    passes here and fails on the runner -- that has happened."""
+    import sys
+    import types as _t
+
+    seen = {}
+
+    class Credentials:
+        def __init__(self, scopes):
+            self.scopes = scopes
+            self.expired = False
+            self.refresh_token = "r"
+
+        @classmethod
+        def from_authorized_user_file(cls, path, scopes=None):
+            seen["path"] = path
+            seen["scopes"] = scopes
+            return cls(granted)
+
+    creds_mod = _t.ModuleType("google.oauth2.credentials")
+    creds_mod.Credentials = Credentials
+    oauth2 = _t.ModuleType("google.oauth2")
+    oauth2.credentials = creds_mod
+    req_mod = _t.ModuleType("google.auth.transport.requests")
+    req_mod.Request = object
+    transport = _t.ModuleType("google.auth.transport")
+    transport.requests = req_mod
+    auth = _t.ModuleType("google.auth")
+    auth.transport = transport
+    google = _t.ModuleType("google")
+    google.oauth2 = oauth2
+    google.auth = auth
+    for name, mod in (("google", google), ("google.auth", auth),
+                      ("google.auth.transport", transport),
+                      ("google.auth.transport.requests", req_mod),
+                      ("google.oauth2", oauth2),
+                      ("google.oauth2.credentials", creds_mod)):
+        monkeypatch.setitem(sys.modules, name, mod)
+    return seen
+
+
+def test_the_analytics_opt_in_cannot_stop_publishing(tmp_path, monkeypatch):
+    """2026-12-01: a scheduled run died with "invalid_scope: Bad Request".
+
+    The token carried the upload scope. The process asked to load it
+    with the analytics scope as well, because the variable was set, and
+    Google refused the REFRESH -- so wanting to read view counts broke
+    the credential that uploads the video. Loading must use what the
+    token was granted, never what this process wishes it had.
+    """
+    from pipeline import channels
+    from pipeline.stages import upload
+
+    seen = _fake_google(monkeypatch, [upload.UPLOAD_SCOPE])
+    monkeypatch.setenv("YOUTUBE_ANALYTICS", "1")
+    token = tmp_path / "youtube_token.json"
+    token.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(channels, "youtube_token_path", lambda key: token)
+
+    creds = upload._credentials("default")
+    assert creds.scopes == [upload.UPLOAD_SCOPE]
+    assert seen["scopes"] is None, (
+        "the stored token was loaded with a wider scope list than it was "
+        "granted; that is what made the refresh fail"
+    )
+
+
+def test_analytics_refuses_on_the_token_not_the_variable(tmp_path, monkeypatch):
+    """The variable says what to ask for; only the token says what was
+    granted. Checking the variable let a run sail through to a failure
+    at Google whose message named nothing the operator could fix."""
+    from pipeline import analytics as an
+    from pipeline import channels
+    from pipeline.stages import upload
+
+    _fake_google(monkeypatch, [upload.UPLOAD_SCOPE])
+    monkeypatch.setenv("YOUTUBE_ANALYTICS", "1")
+    import importlib
+    importlib.reload(upload)
+    token = tmp_path / "youtube_token.json"
+    token.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(channels, "youtube_token_path", lambda key: token)
+
+    with pytest.raises(ConfigError, match="does not carry the analytics scope"):
+        an._client()

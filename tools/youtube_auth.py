@@ -18,26 +18,23 @@ import argparse
 import sys
 from pathlib import Path
 
-# Playlists need a wider scope than uploading. youtube.upload can insert
-# a video and nothing else; adding it to a playlist is a write against
-# the channel, which needs the full youtube scope. That widening is
-# visible on the OAuth consent screen and in the API audit, so it is
-# opt-in: set YOUTUBE_PLAYLISTS=1 before authorising, and leave it off if
-# you would rather request the narrower scope.
-UPLOAD_SCOPE = "https://www.googleapis.com/auth/youtube.upload"
-PLAYLIST_SCOPE = "https://www.googleapis.com/auth/youtube"
-
-
-def wanted_scopes() -> list[str]:
-    import os
-    if os.getenv("YOUTUBE_PLAYLISTS", "").strip() in ("1", "true", "yes"):
-        return [UPLOAD_SCOPE, PLAYLIST_SCOPE]
-    return [UPLOAD_SCOPE]
-
-
-SCOPES = wanted_scopes()
 ROOT = Path(__file__).resolve().parent.parent
 CLIENT_SECRET = ROOT / "secrets" / "client_secret.json"
+sys.path.insert(0, str(ROOT))
+
+# Scopes are widened by environment variable -- YOUTUBE_PLAYLISTS for the
+# playlist write, YOUTUBE_ANALYTICS for read-only figures -- because each
+# widening is visible on the consent screen and in the API audit.
+#
+# That list is imported rather than repeated. This file used to keep its
+# own copy, which knew about YOUTUBE_PLAYLISTS and had never heard of
+# YOUTUBE_ANALYTICS. So "set YOUTUBE_ANALYTICS=1, then re-authorise" --
+# which is what analytics.py tells the operator to do -- ran this flow,
+# requested the upload scope alone, and saved a token that could not read
+# analytics. Nothing failed, and the grant simply never happened. Two
+# lists of scopes is one list too many: whatever the pipeline will ask
+# for at call time is what consent has to ask for here.
+from pipeline.stages.upload import wanted_scopes
 
 
 def token_path(channel: str | None) -> Path:
@@ -65,12 +62,22 @@ def main() -> int:
         print(f"No client secret at {CLIENT_SECRET}\n\n{__doc__}", file=sys.stderr)
         return 1
 
-    flow = InstalledAppFlow.from_client_secrets_file(str(CLIENT_SECRET), SCOPES)
+    scopes = wanted_scopes()
+    print("Asking Google to grant:")
+    for scope in scopes:
+        print(f"  {scope}")
+    print()
+    flow = InstalledAppFlow.from_client_secrets_file(str(CLIENT_SECRET), scopes)
     creds = flow.run_local_server(port=0)
     TOKEN.parent.mkdir(parents=True, exist_ok=True)
     TOKEN.write_text(creds.to_json(), encoding="utf-8")
     TOKEN.chmod(0o600)  # the refresh token is precious; keep it off other users
     print(f"\nSaved {TOKEN}")
+    # Printed because a token that silently lacks a scope is exactly the
+    # failure this file caused: the grant is only real if it is listed.
+    print("Scopes granted:")
+    for scope in creds.scopes or []:
+        print(f"  {scope}")
     if args.channel:
         print(f"Profiles whose channel is {args.channel!r} will use it.")
     print("This file is a credential. It is gitignored. Back it up securely.")

@@ -51,14 +51,38 @@ def analytics_key(episode_id: str) -> str:
 
 def _client(channel: str = "default"):
     """A YouTube Analytics client, or a refusal that says what to do."""
-    from .stages.upload import ANALYTICS_SCOPE, SCOPES, _credentials
+    from .stages.upload import ANALYTICS_SCOPE, _credentials, wanted_scopes
 
-    if ANALYTICS_SCOPE not in SCOPES:
+    # Asked fresh rather than read from the module-level SCOPES, which
+    # is fixed at import and goes stale the moment a caller changes the
+    # environment.
+    if ANALYTICS_SCOPE not in wanted_scopes():
         raise ConfigError(
-            "YOUTUBE_ANALYTICS is not set, so the stored token was never "
-            "granted the analytics scope.\n"
-            "  Set YOUTUBE_ANALYTICS=1, then re-authorise:\n"
-            "    python run.py connect --force"
+            "analytics is off in this process: YOUTUBE_ANALYTICS is not "
+            "set.\n"
+            "  Set it, and if the stored token predates the opt-in, "
+            "re-authorise too:\n"
+            "    YOUTUBE_ANALYTICS=1 python run.py connect --force"
+        )
+    creds = _credentials(channel)
+    # Checked before the client library is even imported, because a
+    # grant that was never given is the likelier problem and the one
+    # with an actionable message.
+    #
+    # The environment variable says what to ASK for at consent time. The
+    # token says what was GRANTED, and only the token can be believed:
+    # the variable was set, the check above passed, and the request
+    # failed at Google with a message about scopes that named nothing
+    # the operator could fix.
+    if ANALYTICS_SCOPE not in (creds.scopes or []):
+        raise ConfigError(
+            "the stored YouTube token does not carry the analytics scope.\n"
+            f"  It has: {', '.join(creds.scopes or ['(none recorded)'])}\n"
+            "  Re-authorise, which opens a browser and needs the variable "
+            "set for the flow itself:\n"
+            "    YOUTUBE_ANALYTICS=1 python run.py connect --force\n"
+            "  Then copy secrets/youtube_token.json into the "
+            "YOUTUBE_TOKEN_JSON secret, or the cloud keeps the old one."
         )
     try:
         from googleapiclient.discovery import build
@@ -67,7 +91,7 @@ def _client(channel: str = "default"):
             "YouTube libraries are not installed.\n"
             "  pip install google-api-python-client google-auth-oauthlib"
         ) from exc
-    return build("youtubeAnalytics", "v2", credentials=_credentials(channel),
+    return build("youtubeAnalytics", "v2", credentials=creds,
                  cache_discovery=False)
 
 

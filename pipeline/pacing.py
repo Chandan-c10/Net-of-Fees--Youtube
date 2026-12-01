@@ -16,11 +16,17 @@ import hashlib
 
 # Pause after a scene, by how it ends. A statement of fact needs room to
 # land; a clause that runs on does not.
-# Halved from the original values. Measured on a real render: a 15-word
-# scene ran 8.97s, of which 1.63s was silence -- 18% dead air, and the
-# narration came out at 92 words per minute against 150-160 for ordinary
-# speech. A pause that lets a point land is worth it; one that makes the
-# viewer leave is not.
+# Halved from the original values. Measured on a real render BEFORE the
+# halving: a 15-word scene ran 8.97s, of which 1.63s was silence -- 18%
+# dead air, and 92 words per minute against 150-160 for ordinary speech.
+# A pause that lets a point land is worth it; one that makes the viewer
+# leave is not.
+#
+# Measured again AFTER the halving, 2026-12-01, narrating a real
+# 22-scene story end to end with kokoro: 109.0s total, 4.95s a scene,
+# 193 words per minute. The 92 wpm figure above is history, not the
+# current rate -- read as current it suggests a two-minute story runs
+# three minutes, and it was read that way once.
 TAIL_BY_ENDING = {
     ".": 0.32,
     "?": 0.38,
