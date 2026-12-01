@@ -1,6 +1,6 @@
 # Story candidates
 
-Proposed 2026-12-01 16:47 UTC. Nothing here is queued.
+Proposed 2026-12-01 18:24 UTC. Nothing here is queued.
 
 Move a line you want into `stories/QUEUE.md`, as a `- Title`
 list item. That is the only way a story gets made, and it is
