@@ -726,3 +726,33 @@ def test_the_guard_recognises_the_shape_it_is_looking_for():
     assert PASTED_INPUT.search(bad)
     assert not PASTED_INPUT.search(good)
     assert PASTED_INPUT.search('if [ "${{ github.event.inputs.x }}" ]')
+
+
+def test_the_autopilot_cannot_race_itself():
+    """Two runs publish the same story twice.
+
+    Both restore the same records, both ask the queue for the same next
+    title, and episode_id_for hashes the title -- so there is nothing
+    downstream that notices. On 2026-12-01 a missed slot was being
+    recovered by hand, the button was pressed twice, and two runs were
+    in flight at once; one had to be cancelled from the browser.
+
+    cancel-in-progress must stay false: a run that is already rendering
+    has spent image quota, and throwing that away to start again is
+    worse than waiting.
+    """
+    import yaml
+
+    # Every workflow that publishes, commits or prunes. The dead ones
+    # (publish, render, story) are left alone deliberately -- they are
+    # on the list to delete, and guarding them would imply otherwise.
+    for name in ("autopilot", "publish-due", "analytics", "cleanup"):
+        workflow = yaml.safe_load(
+            (WORKFLOWS / f"{name}.yml").read_text(encoding="utf-8"))
+        guard = workflow.get("concurrency")
+        assert guard, f"{name} has no concurrency guard; two runs can collide"
+        assert guard["group"] == name
+        assert guard.get("cancel-in-progress") is False, (
+            f"{name}: cancelling a run in flight throws away work it has "
+            f"already paid for"
+        )

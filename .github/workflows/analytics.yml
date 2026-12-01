@@ -15,6 +15,13 @@ name: analytics
 # message saying exactly that, which is the intended behaviour -- a
 # wider scope is a thing a person chooses, not a thing a workflow takes.
 
+# One run at a time. This one commits stories/CANDIDATES.md, and two
+# runs pushing the same file means one of them fails on a non-fast-
+# forward for no reason other than timing.
+concurrency:
+  group: analytics
+  cancel-in-progress: false
+
 on:
   schedule:
     - cron: "0 1 * * *"    # 06:30 IST, after the morning slot has settled

@@ -4,6 +4,13 @@ name: publish-due
 # pipeline/gates.py refuses to clear a gate during a scheduled run, and a
 # test asserts it. That asymmetry is the whole design.
 
+# One run at a time. This publishes approved episodes whose slot has
+# arrived, so two runs in flight is the same video uploaded twice --
+# the same race the autopilot has a guard for.
+concurrency:
+  group: publish-due
+  cancel-in-progress: false
+
 on:
   schedule:
     # Shortly after each publishing slot, which are now noon and 7pm

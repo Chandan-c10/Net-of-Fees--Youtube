@@ -15,6 +15,13 @@ name: cleanup
 # and record/ and library/ never expire at all. A schedule that could
 # decide those things would be a schedule that could lose work.
 
+# One run at a time. Two runs pruning the same bucket race over what
+# is already expired, and a delete that loses the race is an error
+# about an object that is simply already gone.
+concurrency:
+  group: cleanup
+  cancel-in-progress: false
+
 on:
   schedule:
     - cron: "30 20 * * *"   # 02:00 IST, after both slots

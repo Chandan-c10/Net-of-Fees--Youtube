@@ -34,6 +34,21 @@ name: autopilot
 # the mechanism is already there: render ahead, set publish_after to a
 # slot, and let publish-due release it.
 
+# One run at a time. Two runs restore the same records, ask the queue
+# for the same next title, and derive the same episode id from it --
+# episode_id_for is a hash of the title -- so they draw the same
+# pictures and upload the same story twice to the same channel. Nearly
+# happened on 2026-12-01: a missed slot was being recovered by hand and
+# the button was pressed twice, which should be harmless and was not.
+#
+# cancel-in-progress is false deliberately. A run that is already
+# rendering has spent image quota that a cancel would throw away, and
+# the one thing worse than a late video is a cancelled one; the second
+# run waits and then finds the first one's work already published.
+concurrency:
+  group: autopilot
+  cancel-in-progress: false
+
 on:
   schedule:
     # Each is set about seven hours before the time it aims at, which
