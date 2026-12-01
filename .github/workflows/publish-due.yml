@@ -6,8 +6,12 @@ name: publish-due
 
 on:
   schedule:
-    - cron: "0 3 * * *"    # 08:30 IST
-    - cron: "0 14 * * *"   # 19:30 IST
+    # Shortly after each publishing slot, which are now noon and 7pm
+    # Eastern. These only matter for episodes carrying publish_after;
+    # a video with a publishAt is released by YouTube itself and needs
+    # nothing of ours to be running.
+    - cron: "20 17 * * *"  # 12:20 Eastern
+    - cron: "20 0 * * *"   # 19:20 Eastern
   workflow_dispatch:
 
 jobs:

@@ -227,3 +227,46 @@ def test_a_slot_already_claimed_is_skipped():
     from pipeline.config import PUBLISH_SLOTS
     assert (second.astimezone(CHANNEL_TZ).hour,
             second.astimezone(CHANNEL_TZ).minute) in PUBLISH_SLOTS
+
+
+def test_claimed_slots_are_read_from_the_record(monkeypatch):
+    """From storage, not a counter: a runner is destroyed after every
+    run, so a count kept anywhere else is a second truth that drifts."""
+    import json
+
+    from pipeline import archive, schedule
+
+    records = {
+        "record/a/manifest.json": {
+            "platform_posts": [{"platform": "youtube", "external_id": "v1",
+                                "publish_at": "2026-12-02T17:00:00Z"}]},
+        "record/b/manifest.json": {
+            "platform_posts": [{"platform": "youtube", "external_id": "v2"}]},
+    }
+    monkeypatch.setattr(archive, "_list_objects",
+                        lambda t: [(k, 1, "m") for k in records])
+    monkeypatch.setattr(archive, "read_object",
+                        lambda k, t=None: json.dumps(records[k]).encode())
+
+    class Configured:
+        configured = True
+
+    taken = schedule.taken_slots(Configured())
+    assert taken == {"2026-12-02T17:00"}, (
+        "an episode with no release time must not claim one"
+    )
+
+
+def test_unreachable_storage_does_not_block_publishing(monkeypatch):
+    """A slot clash is worse than a bucket outage, but not much worse:
+    failing to publish because the record could not be read would turn
+    a storage blip into a silent day."""
+    from pipeline import archive, schedule
+
+    monkeypatch.setattr(archive, "_list_objects",
+                        lambda t: (_ for _ in ()).throw(RuntimeError("down")))
+
+    class Configured:
+        configured = True
+
+    assert schedule.taken_slots(Configured()) == set()

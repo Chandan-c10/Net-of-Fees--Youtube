@@ -24,18 +24,25 @@ autopilot (twice a day)   write → draw → narrate → render → publish → 
 analytics (every night)   read YouTube's figures, propose what to make next
 ```
 
-| When (IST) | What runs | What it does |
+| What runs | When | What it does |
 |---|---|---|
-| ~05:00 | `autopilot` | makes and publishes one story |
-| ~16:00 | `autopilot` | makes and publishes another |
-| 02:00 | `cleanup` | expires what is past its retention |
-| 06:30 | `analytics` | collects figures, writes fresh story candidates |
-| Monday | `analytics` | mails you the five best and five worst |
+| `autopilot` | twice daily | makes and publishes one story |
+| `cleanup` | nightly | expires what is past its retention |
+| `analytics` | nightly | collects figures, writes fresh story candidates |
+| `analytics` | Mondays | mails you the five best and five worst |
 
-**Scheduled times are approximate.** GitHub runs free-tier schedules
-late — measured here at five to eight hours. The crons are set early to
-compensate, so "05:00" means "somewhere around then". If a time has to
-be exact, render ahead and let `publish-due` release it on a slot.
+**The channel is aimed at the United States.** `CHANNEL_TZ` is
+`America/New_York` and the publishing slots are **noon and 7pm
+Eastern** — inside the windows the published studies name for short
+video. That is provisional: YouTube will say exactly when this
+audience is watching once the analytics scope is granted, and that
+answer beats any study of somebody else's channel.
+
+**When a runner starts is not when a video appears.** GitHub runs
+free-tier schedules five to ten hours late. With `YOUTUBE_SCHEDULE`
+set, the upload carries its release time and **YouTube publishes it at
+the exact minute**, whether or not anything of ours is running. Without
+it, a video appears whenever its run happens to finish.
 
 ---
 
@@ -88,7 +95,10 @@ word "true" out of every line a run prints.
 | `R2_RETAIN_DAYS` | 7 | how long a published video is kept |
 | `R2_IMAGE_RETAIN_DAYS` | 1 | how long the picture library is kept |
 | `IMAGE_STYLE` | from the profile | **overrides the profile when set** |
-| `MAX_BORROWED_SCENES` | — | unused; no quality gate exists |
+| `YOUTUBE_SCHEDULE` | off | upload private with an exact release time |
+| `PUBLISH_SLOTS` | `12:00,19:00` | release times, in `CHANNEL_TZ` |
+| `CHANNEL_TZ` | `America/New_York` | whose clock the slots mean |
+| `QUEUE_LOW_AT` | 10 | when the mail starts proposing new stories |
 | `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `ALERT_EMAIL` | — | where mail goes |
 
 A typo in a setting falls back to the safe value, never to "off".
@@ -191,7 +201,7 @@ profiles/
 stories/QUEUE.md     titles waiting to be made
 stories/CANDIDATES.md  suggestions, rewritten nightly
 data/blocked_words.txt extra terms the content gate refuses
-tests/               953 tests: real sockets, real servers, real
+tests/               973 tests: real sockets, real servers, real
                      FFmpeg — but nothing outside this machine
 ```
 
@@ -202,7 +212,7 @@ tests/               953 tests: real sockets, real servers, real
 | How stories are written | `STORY_CONTRACT` in `pipeline/stages/script_gen.py` |
 | What the pictures look like | `IMAGE_STYLE` in `profiles/storyboard_shorts/__init__.py` |
 | Story length | the scene-count line in `STORY_CONTRACT` |
-| Hashtags, title suffix | `profiles/storyboard_shorts/__init__.py` |
+| Hashtags, title suffix, `AUDIENCE` | `profiles/storyboard_shorts/__init__.py` |
 | Colours, fonts | `profiles/storyboard/style.py` |
 | Resolution, loudness, tolerances | `pipeline/config.py` |
 | A new subject entirely | a new `profiles/<name>/` — the core is topic-agnostic |
