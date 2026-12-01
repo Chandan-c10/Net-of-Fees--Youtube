@@ -26,7 +26,7 @@ analytics (every night)   read YouTube's figures, propose what to make next
 
 | What runs | When | What it does |
 |---|---|---|
-| `autopilot` | twice daily | makes and publishes one story |
+| `autopilot` | twice daily | makes and publishes one story (~90 seconds, ~20 scenes) |
 | `cleanup` | nightly | expires what is past its retention |
 | `analytics` | nightly | collects figures, writes fresh story candidates |
 | `analytics` | Mondays | mails you the five best and five worst |
@@ -211,7 +211,7 @@ tests/               973 tests: real sockets, real servers, real
 |---|---|
 | How stories are written | `STORY_CONTRACT` in `pipeline/stages/script_gen.py` |
 | What the pictures look like | `IMAGE_STYLE` in `profiles/storyboard_shorts/__init__.py` |
-| Story length | the scene-count line in `STORY_CONTRACT` |
+| Story length, scene pace | the shape lines in `STORY_CONTRACT` |
 | Hashtags, title suffix, `AUDIENCE` | `profiles/storyboard_shorts/__init__.py` |
 | Colours, fonts | `profiles/storyboard/style.py` |
 | Resolution, loudness, tolerances | `pipeline/config.py` |

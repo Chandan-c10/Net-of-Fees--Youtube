@@ -177,11 +177,30 @@ def test_the_contract_asks_for_the_same_look_as_the_profile():
     assert "3D animated" in profiles.load("storyboard_shorts").IMAGE_STYLE
 
 
-def test_the_contract_asks_for_a_sixty_second_story():
+def test_the_contract_asks_for_a_ninety_second_story():
+    """Ninety seconds at roughly four and a half seconds a scene.
+
+    The scene length is the point, not a detail: the free picture
+    allowance is counted in pictures, so holding each one longer is
+    what makes a longer video affordable. Twenty scenes twice a day is
+    forty pictures; twenty-six would be fifty-two, which is at the
+    ceiling and fails on a bad day.
+    """
+    import re
+
     from pipeline.stages.script_gen import STORY_CONTRACT
 
-    assert "Between 12 and 16 scenes" in STORY_CONTRACT
-    assert "18 and 32" not in STORY_CONTRACT
+    found = re.search(r"Between (\d+) and (\d+) scenes", STORY_CONTRACT)
+    assert found, "the contract no longer states a scene count"
+    low, high = int(found.group(1)), int(found.group(2))
+    assert high * 2 <= 45, (
+        f"{high} scenes twice a day is {high * 2} pictures, over what the "
+        f"free allowance comfortably gives"
+    )
+    assert "ninety seconds" in STORY_CONTRACT
+    assert "12 to 18 words" in STORY_CONTRACT, (
+        "longer lines are what produce the longer beat"
+    )
 
 
 # ---- who the channel is for -------------------------------------------

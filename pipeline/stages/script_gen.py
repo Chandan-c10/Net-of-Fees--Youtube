@@ -402,11 +402,15 @@ TELLING
 
 SHAPE
 
-- Between 12 and 16 scenes. The whole story must be tellable in
-  about sixty seconds of narration, which is the length a short
-  holds attention for; an episode twice that long is a story the
-  viewer leaves halfway through.
-- One or two short sentences per scene. Roughly 8 to 14 words.
+- Between 18 and 22 scenes, telling the whole story in about ninety
+  seconds of narration.
+- Two sentences per scene, roughly 12 to 18 words, so each picture is
+  held about four and a half seconds rather than three and a half.
+  That is deliberate and it is what makes ninety seconds affordable:
+  a longer beat needs fewer pictures for the same length of video,
+  and the generator's free allowance is counted in pictures. It also
+  gives a fable room to land -- three and a half seconds is a glimpse,
+  not a scene.
 - Every scene gets its own IMAGE line.
 
 FORMAT, exactly
