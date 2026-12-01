@@ -192,10 +192,22 @@ def test_the_contract_asks_for_a_ninety_second_story():
 
     found = re.search(r"Between (\d+) and (\d+) scenes", STORY_CONTRACT)
     assert found, "the contract no longer states a scene count"
-    low, high = int(found.group(1)), int(found.group(2))
-    assert high * 2 <= 45, (
-        f"{high} scenes twice a day is {high * 2} pictures, over what the "
-        f"free allowance comfortably gives"
+    _low, high = int(found.group(1)), int(found.group(2))
+
+    # Scenes are no longer pictures. A scene may hold the previous
+    # picture, so the budget is spent on NEW images, and the contract
+    # asks for roughly half to two thirds of scenes to be new. The old
+    # assertion multiplied every scene by two videos and would now
+    # refuse a shape that fits comfortably.
+    assert "IMAGE: same" in STORY_CONTRACT, (
+        "the contract no longer offers a hold, so every scene costs a "
+        "picture again and this budget no longer holds"
+    )
+    worst_case_new = high * 2 / 3        # the contract's upper guidance
+    assert worst_case_new * 2 <= 45, (
+        f"{high} scenes at two thirds new is {worst_case_new:.0f} pictures "
+        f"a video, {worst_case_new * 2:.0f} a day, over what the free "
+        f"allowance comfortably gives"
     )
     assert "ninety seconds" in STORY_CONTRACT
     assert "12 to 18 words" in STORY_CONTRACT, (

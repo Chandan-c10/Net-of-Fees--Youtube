@@ -45,6 +45,25 @@ KNOWN_ATTRS = frozenset({"chart", "voice", "type", "annotate"})
 # sentence that happens to contain the word image is still narration.
 IMAGE_LINE = re.compile(r"^\s*IMAGE\s*:\s*(?P<prompt>.+?)\s*$", re.IGNORECASE)
 
+# "IMAGE: same" keeps the previous scene's picture, and the camera moves
+# across it instead. A story that stays in one room for ten seconds
+# should look like one room for ten seconds; cutting to a new picture
+# because the narration moved on is what makes a video read as a
+# slideshow with words over it.
+#
+# Recognised here rather than in the image stage so the rule has one
+# home: the parser, the script checks and the renderer all ask the same
+# question of the same string.
+HOLD_WORDS = frozenset({
+    "same", "same as above", "same as before", "continue", "continues",
+    "hold", "unchanged", "no change",
+})
+
+
+def is_hold(prompt: str | None) -> bool:
+    """Whether this scene keeps the picture the last one used."""
+    return (prompt or "").strip().strip(".").lower() in HOLD_WORDS
+
 
 @dataclass
 class ParsedScene:

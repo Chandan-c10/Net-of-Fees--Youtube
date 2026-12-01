@@ -113,16 +113,25 @@ def run(ep: Episode, m: Manifest, profile, spec=None,
     result = run_for(ep, m, spec or spec_for(profile), profile=profile,
                      force=force)
     borrowed = result.get("substituted", [])
-    if not result["made"] and not result["kept"] and not borrowed:
+    holds = result.get("held", [])
+    fallbacks = result.get("held_fallback", [])
+    if not result["made"] and not result["kept"] and not borrowed and not holds:
         raise StageError(
             "no scene got a picture. "
             + "; ".join(f"{k}: {v}" for k, v in result["failed"].items())
         )
     m.mark_done("images", **result)
-    log.info(f"{len(result['made'])} fetched, {len(result['kept'])} already "
-             f"there, {len(result['reused'])} reused, {len(borrowed)} "
-             f"borrowed after a provider refused, "
+    log.info(f"{len(result['made'])} drawn, {len(result['kept'])} already "
+             f"there, {len(result['reused'])} reused from the library, "
+             f"{len(holds)} held, {len(fallbacks)} held as a fallback, "
+             f"{len(borrowed)} borrowed after a refusal, "
              f"{len(result['failed'])} unavailable")
+    if fallbacks:
+        # Said plainly: these scenes show an older moment than the one
+        # before them, because that one could not be drawn.
+        log.warning(f"{len(fallbacks)} scene(s) hold a picture from further "
+                    f"back than the scene before them. Worth watching "
+                    f"before this episode is trusted.")
     if borrowed:
         # Said plainly, because the episode will look finished: every
         # scene has a picture and some of them are the wrong one.

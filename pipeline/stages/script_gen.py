@@ -18,7 +18,14 @@ from ..config import env_int
 from ..errors import ConfigError, PipelineError, StageError, ValidationError
 from ..logging_setup import get
 from ..manifest import Episode, Manifest, Scene
-from ..script_format import drop_silent_scenes, parse, render, to_scenes, validate_against_snapshot
+from ..script_format import (
+    drop_silent_scenes,
+    is_hold,
+    parse,
+    render,
+    to_scenes,
+    validate_against_snapshot,
+)
 from .export import load_snapshot
 
 ENGINES = ("file", "story", "template", "gemini", "groq", "ollama")
@@ -203,6 +210,15 @@ def _check_pictures(scenes, profile=None) -> None:
         raise ValidationError(
             f"scenes with no IMAGE line: {missing}. Every scene needs one, "
             f"or it renders as a card of plain text."
+        )
+    # A hold keeps the previous picture, so the first scene cannot hold:
+    # there is nothing before it. Raised here rather than in the image
+    # stage so the writer is asked again, which costs one request
+    # instead of the episode.
+    if scenes and is_hold(getattr(scenes[0], "image_prompt", "")):
+        raise ValidationError(
+            "scene 1 says IMAGE: same, but there is no earlier picture to "
+            "hold. The first scene must describe a real picture."
         )
 
 
@@ -411,7 +427,24 @@ SHAPE
   and the generator's free allowance is counted in pictures. It also
   gives a fable room to land -- three and a half seconds is a glimpse,
   not a scene.
-- Every scene gets its own IMAGE line.
+- Every scene has an IMAGE line, but it need not be a new picture.
+  Write "IMAGE: same" to keep the previous one. The camera moves
+  across a held picture, so it does not sit still.
+- Ask for a NEW picture when something has visibly changed: the place,
+  the action, who is present, the time of day, or a thing the viewer
+  has to see for the story to make sense.
+- HOLD the picture when the story has not visibly moved: the same two
+  animals still talking, the same room while a thought continues, a
+  pause before an answer. Ten seconds in one room is one picture, not
+  three.
+- Roughly half to two thirds of the scenes should be new pictures. A
+  story that cuts on every sentence is a slideshow; one that never cuts
+  is a radio play.
+- Scene 1 must always be a real picture. There is nothing before it to
+  hold.
+- A new picture names its characters again in the same words as the
+  last time they appeared, so the same animal looks like the same
+  animal.
 
 FORMAT, exactly
 
@@ -755,6 +788,14 @@ def _ask_groq(prompt: str) -> str:
         # an empty response" and costs a slot. Hidden means the answer
         # comes back in content, where every other model puts it.
         "reasoning_format": os.getenv("GROQ_REASONING_FORMAT", "hidden"),
+        # Room for the whole story. Nothing was set here, so the API
+        # default applied -- and a reasoning model spends that same
+        # budget on thinking before it writes a word. A twenty-scene
+        # script with an IMAGE line each runs well past two thousand
+        # tokens, so the answer came back truncated with content empty
+        # and finish_reason=length. It started the day the stories grew
+        # from sixty seconds to ninety.
+        "max_completion_tokens": env_int("GROQ_MAX_TOKENS", 8000),
     }).encode()
     # The User-Agent is not decoration. Groq sits behind Cloudflare,
     # which refuses urllib's default signature with "403 error code:
@@ -799,8 +840,16 @@ def _ask_groq(prompt: str) -> str:
         # answer somewhere. Better a script out of the wrong field than
         # a day with no video.
         text = message.get("reasoning") or ""
+    finish = body["choices"][0].get("finish_reason", "?")
+    if finish == "length":
+        # Say what actually happened. "Empty response" sent the reader
+        # looking at reasoning_format when the answer was simply cut off.
+        raise StageError(
+            f"groq ran out of room mid-story "
+            f"(finish_reason=length, limit "
+            f"{env_int('GROQ_MAX_TOKENS', 8000)}). Raise GROQ_MAX_TOKENS, "
+            f"or ask for fewer scenes.")
     if not text.strip():
-        finish = body["choices"][0].get("finish_reason", "?")
         raise StageError(
             f"groq returned an empty response (finish_reason={finish}); "
             f"if the model is a reasoning one, set GROQ_REASONING_FORMAT")

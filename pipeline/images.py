@@ -31,6 +31,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import threading
 import time
 import urllib.error
@@ -41,8 +42,9 @@ from pathlib import Path
 
 from . import image_library
 from .config import env_int
-from .errors import ConfigError, StageError
+from .errors import ConfigError, PipelineError, StageError
 from .logging_setup import get
+from .script_format import is_hold
 
 TIMEOUT_SEC = 180          # flux on a free endpoint is not quick
 MAX_BYTES = 25 * 1024 * 1024
@@ -829,6 +831,12 @@ def run_for(ep, m, spec, profile=None, force: bool = False,
     existing = {c.scene: c for c in load_credits(ep)}
     rows: list[Credit] = []
     made, kept, failed, stale, reused = [], [], {}, [], []
+    # A hold keeps the previous scene's picture. Resolved after the
+    # drawing pass, not during it: pictures are drawn in parallel
+    # afterwards, so during the loop the picture a scene wants to hold
+    # may not exist yet.
+    holds: list[tuple] = []
+    held, held_fallback = [], []
     substituted: list[str] = []
     # Scenes no provider could draw. Resolved after the drawing
     # pass, when this episode's own pictures exist to borrow from.
@@ -854,11 +862,21 @@ def run_for(ep, m, spec, profile=None, force: bool = False,
                 scene.index, "supplied", "unknown"))
             continue
 
+        raw = (getattr(scene, "image_prompt", "") or "").strip()
+
+        # "IMAGE: same" -- the story has not visibly moved, so the
+        # picture stays and the camera does the work. Costs no request:
+        # the free allowance is counted in pictures, and one spent on a
+        # scene identical to the last is one not spent on a moment that
+        # matters.
+        if is_hold(raw):
+            holds.append((scene, out))
+            continue
+
         # A picture already drawn for a close enough prompt. Most of a
         # story returns to the same few subjects, and four slightly
         # different men on four slightly different doorsteps is worse
         # than one man seen four ways.
-        raw = (getattr(scene, "image_prompt", "") or "").strip()
         match = image_library.find(raw, shelf) if raw else None
         if not match and raw and budget and len(todo) >= budget:
             # The budget is spent. Held back rather than resolved now:
@@ -900,7 +918,18 @@ def run_for(ep, m, spec, profile=None, force: bool = False,
                 credit = fetch_one(
                     prompt_for(scene, profile), out, width, height,
                     seed_for(m.id, scene.index), open_url=open_url, log=log)
-            except StageError as exc:
+            except Exception as exc:
+                # Everything, not just StageError. A provider library
+                # raising something unexpected -- a decode failure, a
+                # bug upstream -- escaped this and took the whole stage
+                # down, losing every other scene with it. One scene's
+                # surprise is one scene's problem; the rest carry on and
+                # the library can still stand in for this one.
+                #
+                # `Exception`, never `BaseException`: a KeyboardInterrupt
+                # or a SystemExit must still stop the run.
+                if not isinstance(exc, PipelineError):
+                    exc = StageError(f"{type(exc).__name__}: {exc}")
                 return scene, out, raw, None, exc
             return scene, out, raw, credit, None
 
@@ -996,10 +1025,74 @@ def run_for(ep, m, spec, profile=None, force: bool = False,
                     f"provider would draw it, so it borrows a picture "
                     f"rather than showing a card of text")
 
+    # Holds, resolved last, when every real picture exists.
+    #
+    # A hold takes the picture of the nearest earlier scene that has
+    # one. Normally that is the scene immediately before. When it is
+    # not -- because that scene's generation failed -- the episode
+    # still renders rather than losing the slot, but the hold is
+    # recorded as a fallback and said plainly in the log. A library
+    # picture is never substituted here: borrowing from another story
+    # is what happens to a failed scene, not to a scene that asked to
+    # continue this one.
+    # Which scenes show a picture that was not drawn for this story. A
+    # substituted picture is borrowed from another episode when every
+    # provider refused, so a scene holding it is holding something
+    # foreign -- and so is a scene holding that one. The taint carries
+    # until a real picture resets it. Deliberate reuse is NOT tainted:
+    # it was prompt-matched on purpose, and marking it would make the
+    # signal useless.
+    tainted = {int(name.split("_")[1].split(".")[0])
+               for name in substituted}
+
+    for scene, out in holds:
+        source = None
+        for earlier in range(scene.index - 1, 0, -1):
+            candidate = sources / f"scene_{earlier:02d}.png"
+            if candidate.exists():
+                source = (candidate, earlier)
+                break
+        if source is None:
+            failed[scene.slug] = (
+                "IMAGE: same, but no earlier scene has a picture to hold"
+            )
+            log.warning(f"{scene.slug}: {failed[scene.slug]}")
+            continue
+        path, from_index = source
+        try:
+            shutil.copy2(path, out)
+        except OSError as exc:
+            failed[scene.slug] = f"could not hold {path.name}: {exc}"
+            log.warning(f"{scene.slug}: {failed[scene.slug]}")
+            continue
+        rows.append(Credit(scene.index, "held", "generated"))
+        if from_index in tainted:
+            # Holding a borrowed picture is still showing a borrowed
+            # picture, however many scenes it has travelled.
+            tainted.add(scene.index)
+            held_fallback.append(out.name)
+            log.warning(
+                f"{scene.slug} holds scene {from_index}'s picture, which "
+                f"was borrowed from another story rather than drawn for "
+                f"this one. Recorded as a fallback hold.")
+        elif from_index == scene.index - 1:
+            held.append(out.name)
+            log.info(f"{scene.slug} holds scene {from_index}'s picture")
+        else:
+            tainted.add(scene.index)
+            held_fallback.append(out.name)
+            log.warning(
+                f"{scene.slug} holds scene {from_index}'s picture, not the "
+                f"one before it: scene {scene.index - 1} has no picture. "
+                f"Recorded as a fallback hold -- worth a look before this "
+                f"episode is trusted."
+            )
+
     if rows:
         save_credits(ep, rows)
     return {
         "made": made, "kept": kept, "reused": reused,
+        "held": held, "held_fallback": held_fallback,
         "substituted": substituted,
         "failed": failed, "stale": stale,
         "size": f"{width}x{height}",
