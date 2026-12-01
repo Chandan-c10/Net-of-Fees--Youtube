@@ -103,3 +103,20 @@ def isolated_health_ledger(tmp_path, monkeypatch):
     """
     from pipeline import health
     monkeypatch.setattr(health, "LEDGER", tmp_path / "health.json")
+
+
+@pytest.fixture(autouse=True)
+def isolated_image_library(tmp_path, monkeypatch):
+    """Point the picture library at a temporary directory for every test.
+
+    Autouse and unconditional, for the same reason as the ledger above:
+    state/images is global, it is gitignored, and on a machine that has
+    made videos it holds dozens of pictures while on a fresh checkout it
+    holds none. A test that exercised the emergency borrow therefore
+    passed locally off the operator's 86 real pictures and failed in CI
+    with an empty pool -- which is exactly what happened on 2026-12-01,
+    and the suite was green here while main was red there.
+
+    A test that wants a library builds one.
+    """
+    monkeypatch.setenv("IMAGE_LIBRARY_DIR", str(tmp_path / "library"))

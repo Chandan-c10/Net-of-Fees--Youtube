@@ -91,9 +91,30 @@ def test_a_hold_with_nothing_before_it_fails_clearly():
 # ---- provenance ------------------------------------------------------
 
 
+def _stock_the_library(prompt="a wooden cart on a dusty road"):
+    """One picture on the shelf, so a borrow has something to borrow.
+
+    Built here rather than assumed: the library is gitignored, so
+    whatever is on this machine is not on the next one.
+
+    The prompt is deliberately unrelated to anything these stories ask
+    for. A near match is REUSED, which is the clean path above the 0.45
+    threshold; only a picture too far off to reuse reaches the
+    emergency borrow, which is what these tests are about.
+    """
+    from pipeline import image_library
+
+    image_library.library_dir().mkdir(parents=True, exist_ok=True)
+    (image_library.library_dir() / "stock.png").write_bytes(b"BORROWED")
+    image_library.save([image_library.Entry(
+        file="stock.png", prompt=prompt, provider="test",
+        license="generated")])
+
+
 def test_holding_a_borrowed_picture_is_a_fallback():
     """A picture existing does not mean it belongs to this story."""
     ep, m, _src = _episode(["a lion", "same", "a storm", "same"], drawn=[1])
+    _stock_the_library()
     result = _run(ep, m)
     assert result["held"] == ["scene_02.png"]
     assert result["substituted"] == ["scene_03.png"]
@@ -106,6 +127,7 @@ def test_the_taint_carries_through_further_holds():
     ep, m, _src = _episode(
         ["a lion", "same", "a river", "same", "a storm", "same", "same"],
         drawn=[1, 3])
+    _stock_the_library()
     result = _run(ep, m)
     assert result["held"] == ["scene_02.png", "scene_04.png"]
     assert result["held_fallback"] == ["scene_06.png", "scene_07.png"]
@@ -114,6 +136,7 @@ def test_the_taint_carries_through_further_holds():
 def test_a_fresh_picture_clears_the_taint():
     ep, m, _src = _episode(["a lion", "a storm", "same", "a river", "same"],
                           drawn=[1, 4])
+    _stock_the_library()
     result = _run(ep, m)
     assert result["held_fallback"] == ["scene_03.png"], "after the borrow"
     assert result["held"] == ["scene_05.png"], "after a real picture"
