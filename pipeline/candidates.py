@@ -250,6 +250,26 @@ def propose(profile, wanted: int = DEFAULT_WANTED, write: bool = True,
     text = write_with_any_model(
         prompt_for(source, topics, performance, avoid, wanted))
     rows = parse(text)
+
+    # The prompt lists what is already made or queued and says not to
+    # propose it. On 2026-12-02 the model's highest-scored suggestion,
+    # at 86, was The Monkey and the Crocodile -- already published, 9
+    # views, 28% watched. An instruction is not a guarantee, so the
+    # list is enforced here rather than asked for. Dropping a row is
+    # right even though it shortens the answer: a suggestion someone
+    # has to recognise as already made is worse than no suggestion.
+    kept, repeats = [], []
+    for row in rows:
+        if queue._key(row["title"]) in avoid:
+            repeats.append(row["title"])
+        else:
+            kept.append(row)
+    if repeats:
+        log.warning(
+            f"dropped {len(repeats)} suggestion(s) already made or queued, "
+            f"which the prompt had asked it to avoid: {', '.join(repeats)}")
+    rows = kept
+
     log.info(f"{len(rows)} candidates from {len(topics)} trend topic(s) "
              f"and {len(performance)} measured video(s)")
     if not rows:

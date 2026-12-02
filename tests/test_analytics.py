@@ -364,3 +364,36 @@ def test_the_story_profiles_look_for_story_words():
         assert "fable" in words and "moral" in words
         for stale in ("shipwreck", "fossil", "climate", "space"):
             assert stale not in words, f"{name} still looks for {stale!r}"
+
+
+def test_a_story_already_made_is_never_proposed(monkeypatch, tmp_path):
+    """The prompt says not to. The model did anyway.
+
+    On 2026-12-02 its highest-scored suggestion was The Monkey and the
+    Crocodile -- already published, 9 views, 28% watched. An instruction
+    in a prompt is not a guarantee, so the list is enforced in code.
+    """
+    from pipeline import analytics as an
+    from pipeline import candidates, queue
+    from pipeline.stages import script_gen
+
+    answer = (
+        "- The Monkey and the Crocodile | Panchatantra | 86 | already made\n"
+        "- The Fox and the Grapes | Aesop | 79 | sour grapes\n"
+    )
+    monkeypatch.setattr(script_gen, "write_with_any_model", lambda p: answer)
+    monkeypatch.setattr(queue, "titles", lambda *a, **k: [])
+    monkeypatch.setattr(
+        an, "table",
+        lambda *a, **k: [{"title":
+                          "The Monkey and the Crocodile | Panchatantra"}])
+
+    class Profile:
+        STORY_SOURCE = "Panchatantra"
+
+    out = candidates.propose(Profile(), wanted=5, write=False)
+    titles = [r["title"] for r in out["candidates"]]
+    assert "The Monkey and the Crocodile" not in titles, (
+        "proposed a story that is already published"
+    )
+    assert "The Fox and the Grapes" in titles
