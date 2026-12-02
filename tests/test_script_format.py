@@ -586,9 +586,14 @@ def test_running_twice_still_adds_one(monkeypatch):
 
 
 def test_the_contract_asks_for_curiosity_not_a_formula():
+    """The rule was "open on the strongest moment of curiosity" when it
+    was written on 2026-12-01. It became "open in the middle of the
+    action" the next day, once the figures showed where viewers leave:
+    half of them inside three seconds, while the first sentence is
+    still playing. Same intent, sharper instruction."""
     from pipeline.stages.script_gen import STORY_CONTRACT as contract
 
-    assert "strongest moment of curiosity" in contract
+    assert "IN THE MIDDLE OF THE ACTION" in contract
     assert "NEVER give away the moral" in contract
     assert 'Open with "Once upon a time"' not in contract, (
         "the mandated opening was dropped deliberately"

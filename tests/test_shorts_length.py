@@ -129,8 +129,89 @@ def test_the_ceiling_is_settable(monkeypatch):
 def test_the_contract_states_the_three_minute_rule():
     """A number the model has to respect belongs in its instructions,
     not only in a check that rejects it afterwards."""
+    from pipeline.stages.script_gen import SHAPE_NUMBERS, WORDS_PER_SCENE
     from pipeline.stages.script_gen import STORY_CONTRACT as contract
 
     assert "three minutes" in contract
-    assert "Ten to twelve words a scene" in contract
-    assert "18 and 20 scenes" in contract
+    assert f"About {WORDS_PER_SCENE} words a scene" in contract
+    assert (f"Between {SHAPE_NUMBERS['low']} and "
+            f"{SHAPE_NUMBERS['high']} scenes") in contract
+
+
+# ---- what the published guidance adds, and where it is overridden ----
+#
+# Short-form guidance says 15-30s, and 35-45s where there is something
+# to explain. This channel's own best video is 81s. The default follows
+# the channel, because one real measurement beats general advice, but
+# the target is a setting so the short end can be tried on the figures
+# rather than argued about.
+
+
+def test_the_target_length_is_a_setting(monkeypatch):
+    import importlib
+
+    from pipeline.stages import script_gen
+
+    monkeypatch.setenv("STORY_TARGET_SEC", "45")
+    importlib.reload(script_gen)
+    try:
+        shape = script_gen.SHAPE_NUMBERS
+        assert 40 <= shape["seconds"] <= 50
+        assert 100 <= shape["words"] <= 130, "about 116 words at 45 seconds"
+        assert 9 <= shape["low"] <= 11
+        assert (f"Between {shape['low']} and {shape['high']} scenes"
+                in script_gen.STORY_CONTRACT), (
+            "the contract has to carry the new numbers, not just the code"
+        )
+    finally:
+        monkeypatch.delenv("STORY_TARGET_SEC", raising=False)
+        importlib.reload(script_gen)
+
+
+def test_the_default_follows_the_channel_not_the_advice():
+    from pipeline.stages.script_gen import SHAPE_NUMBERS
+
+    assert SHAPE_NUMBERS["seconds"] == 85, (
+        "the default is the channel's own best-performing length, not the "
+        "15-30s the guidance suggests"
+    )
+
+
+def test_any_sane_target_still_stays_a_short(monkeypatch):
+    """Whatever the target is set to, the shape it asks for must not
+    produce a script the length check would then refuse."""
+    import importlib
+
+    from pipeline.stages import script_gen
+
+    for seconds in (30, 45, 60, 85, 110, 150):
+        monkeypatch.setenv("STORY_TARGET_SEC", str(seconds))
+        importlib.reload(script_gen)
+        shape = script_gen.SHAPE_NUMBERS
+        longest = shape["high"] * script_gen.WORDS_PER_SCENE
+        estimate = longest * script_gen.SECONDS_PER_WORD
+        assert estimate < script_gen.SHORTS_CEILING_SEC, (
+            f"target {seconds}s asks for up to {shape['high']} scenes, "
+            f"about {estimate:.0f}s, which the length check would refuse"
+        )
+    monkeypatch.delenv("STORY_TARGET_SEC", raising=False)
+    importlib.reload(script_gen)
+
+
+def test_the_opening_must_start_mid_action():
+    """50-60% of viewers leave inside three seconds, deciding while they
+    hear the first sentence. The worst video on the channel opened "a
+    tortoise lived beside a lake" and measured 8% watched."""
+    from pipeline.stages.script_gen import STORY_CONTRACT as contract
+
+    assert "IN THE MIDDLE OF THE ACTION" in contract
+    assert "three seconds" in contract
+
+
+def test_the_ending_must_earn_a_rewatch():
+    """The one video watched at 150% was played twice. A loopable
+    ending is the documented mechanism, and nothing asked for one."""
+    from pipeline.stages.script_gen import STORY_CONTRACT as contract
+
+    assert "worth a rewatch" in contract
+    assert "150%" in contract

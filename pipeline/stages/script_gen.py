@@ -464,16 +464,52 @@ def story_path(episode_id: str) -> Path:
 # describing what the picture already shows. The register is a
 # children's fable told plainly, because the pictures carry the scene
 # and the words carry the story.
-STORY_CONTRACT = """
+# How long a story should run, in seconds of narration.
+#
+# 85 by default, because that is this channel's own evidence: its best
+# video is 81s and the only one anyone rewatched. Published guidance for
+# Shorts says 15-30s, and 35-45s where there is something to explain,
+# which is a long way from 85 -- so the number is a setting rather than
+# a constant, and the shape asked of the model is derived from it. Set
+# STORY_TARGET_SEC=45 to try the short end against the figures; nothing
+# else has to change.
+#
+# WORDS_PER_SCENE is 11, the measured average of the best video (10.9).
+WORDS_PER_SCENE = 11
+
+
+def target_seconds() -> int:
+    return env_int("STORY_TARGET_SEC", 85)
+
+
+def _shape(seconds: int) -> dict:
+    """Scene and word counts for a story of this length."""
+    words = round(seconds / SECONDS_PER_WORD)
+    scenes = max(4, round(words / WORDS_PER_SCENE))
+    return {"seconds": seconds, "words": words,
+            "low": max(3, scenes - 1), "high": scenes + 1}
+
+
+SHAPE_NUMBERS = _shape(target_seconds())
+
+STORY_CONTRACT = f"""
 You are writing a short narrated story for a video. The viewer sees an
 illustration for every line, so the words carry the STORY and never
 describe the scenery.
 
 TELLING
 
-- Open on the strongest moment of curiosity. Name a stake, a secret or
-  something that does not add up, in the first sentence. No preamble,
-  no "in this video", no addressing the viewer.
+- Open IN THE MIDDLE OF THE ACTION, not at the setup. Between half and
+  six in ten viewers leave inside the first three seconds, and they
+  decide while hearing the first sentence -- so the first sentence is
+  the peak of the story, not the approach to it. "The ducks were already
+  carrying him over the lake when he opened his mouth" is an opening;
+  "a tortoise lived beside a lake" is a throat-clear, and it measured
+  eight per cent watched.
+- Name a stake, a secret or something that does not add up in that
+  first sentence. No preamble, no "in this video", no addressing the
+  viewer. The place and the characters can be established afterwards,
+  in passing, while something is already happening.
 - The opening must NEVER give away the moral, the twist, or the answer
   to the question it raises. "His greatest enemy was his own pride"
   states the lesson at second three and leaves nothing to discover.
@@ -515,16 +551,25 @@ TELLING
   not as remembered ones.
 - End with the moral, stated in exactly this form, as its own scene:
   "The moral of the story. <the lesson>."
+- Make the last line worth a rewatch. The moral should land so that the
+  opening means something different the second time through -- the
+  detail that seemed incidental turns out to have been the point. The
+  best video on this channel was watched at 150%, which means people
+  played it twice, and that is the single thing it did that the others
+  did not. Do not say "watch again"; earn it.
 
 SHAPE
 
-- Between 18 and 20 scenes, about 200 words in total, telling the whole
-  story in roughly eighty-five seconds of narration. Shorter than it
-  sounds. Say it in fewer words rather than taking another scene.
-- Ten to twelve words a scene. Not more. This is the measured shape of
-  the best-performing video on the channel: 19 scenes, 208 words,
-  eighty-one seconds, and it is the only one viewers watched twice.
-  The worst ran a hundred and five seconds and lost them in eight.
+- Between {SHAPE_NUMBERS["low"]} and {SHAPE_NUMBERS["high"]} scenes,
+  about {SHAPE_NUMBERS["words"]} words in total, telling the whole story
+  in roughly {SHAPE_NUMBERS["seconds"]} seconds of narration. Shorter
+  than it sounds. Say it in fewer words rather than taking another
+  scene.
+- About {WORDS_PER_SCENE} words a scene. Not more. This is the measured
+  shape of the best-performing video on the channel: 19 scenes, 208
+  words, eighty-one seconds, and it is the only one viewers watched
+  twice. The worst ran a hundred and five seconds and lost them in
+  eight.
 - The whole video MUST stay under three minutes of narration, and the
   target is half that. This is not a style preference. The video is
   vertical, and YouTube publishes a vertical video over three minutes

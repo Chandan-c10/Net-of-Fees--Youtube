@@ -198,7 +198,7 @@ def test_the_contract_asks_for_a_story_that_stays_a_short():
 
     found = re.search(r"Between (\d+) and (\d+) scenes", STORY_CONTRACT)
     assert found, "the contract no longer states a scene count"
-    _low, high = int(found.group(1)), int(found.group(2))
+    low, high = int(found.group(1)), int(found.group(2))
 
     # Scenes are no longer pictures. A scene may hold the previous
     # picture, so the budget is spent on NEW images, and the contract
@@ -215,11 +215,17 @@ def test_the_contract_asks_for_a_story_that_stays_a_short():
         f"a video, {worst_case_new * 2:.0f} a day, over what the free "
         f"allowance comfortably gives"
     )
-    assert "eighty-five seconds" in STORY_CONTRACT
-    assert "Ten to twelve words a scene" in STORY_CONTRACT, (
+    from pipeline.stages.script_gen import SHAPE_NUMBERS, WORDS_PER_SCENE
+
+    # The numbers in the contract are derived from STORY_TARGET_SEC, so
+    # assert they agree with it rather than restating them.
+    assert f"{SHAPE_NUMBERS['seconds']} seconds of narration" in STORY_CONTRACT
+    assert f"about {SHAPE_NUMBERS['words']} words" in STORY_CONTRACT
+    assert f"About {WORDS_PER_SCENE} words a scene" in STORY_CONTRACT, (
         "the measured winner is 10.9 words a scene; the model wrote 23.7 "
         "when the contract allowed up to 18"
     )
+    assert (low, high) == (SHAPE_NUMBERS["low"], SHAPE_NUMBERS["high"])
     assert "three minutes" in STORY_CONTRACT, (
         "the Shorts cliff is the hard limit and the model has to know it"
     )
