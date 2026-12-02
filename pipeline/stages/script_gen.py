@@ -90,6 +90,7 @@ def run(ep: Episode, m: Manifest, engine: str = "template", profile=None) -> Non
             scenes = to_scenes(parsed, default_voice=m.voice)
             validate_against_snapshot(scenes, data, profile)
             _check_hook(scenes, profile)
+            _check_length(scenes, profile, log=log)
             _check_pictures(scenes, profile)
             _check_language(scenes, profile, last=attempt >= tries, log=log)
         except (ValidationError, StageError) as exc:
@@ -238,6 +239,59 @@ def _check_pictures(scenes, profile=None) -> None:
         raise ValidationError(
             "scene 1 says IMAGE: same, but there is no earlier picture to "
             "hold. The first scene must describe a real picture."
+        )
+
+
+# Seconds of narration per word, measured on a real continuous take:
+# 497 words ran 193.45s. Deliberately the SLOWER of the two rates seen
+# (a per-scene read came out nearer 193 words a minute), because this
+# number is used to refuse a script for being too long and a cheerful
+# estimate would let the bad case through.
+SECONDS_PER_WORD = 0.389
+
+# YouTube publishes a vertical video over three minutes as ordinary
+# long-form instead of a Short, off the Shorts feed entirely. 170
+# leaves a margin for the pauses pacing adds after the words.
+SHORTS_CEILING_SEC = 170
+
+# Above this it is still a Short, but it is drifting away from the shape
+# that actually held viewers. Warned about, not refused: a video that
+# runs long still publishes, and losing the slot would be worse.
+SHORTS_TARGET_SEC = 110
+
+
+def estimated_seconds(scenes) -> float:
+    """How long this script will take to read, from its word count."""
+    return sum(len(s.text.split()) for s in scenes) * SECONDS_PER_WORD
+
+
+def _check_length(scenes, profile=None, log=None) -> None:
+    """Refuse a script too long to stay a Short.
+
+    The format is vertical, and a vertical video over three minutes is
+    not a Short -- it is published as long-form and never enters the
+    Shorts feed, which is where 82% of this channel's views come from.
+    One story ran 193 seconds, missed the cliff by thirteen, and reached
+    nobody. Nothing in the pipeline noticed until the analytics came
+    back, so it is noticed here, where asking again is free.
+
+    Measured, not guessed, and checked before any picture is drawn.
+    """
+    if not scenes:
+        return
+    words = sum(len(s.text.split()) for s in scenes)
+    seconds = words * SECONDS_PER_WORD
+    if seconds > SHORTS_CEILING_SEC:
+        raise StageError(
+            f"the script runs about {seconds:.0f}s ({words} words), and a "
+            f"vertical video over three minutes is published as long-form "
+            f"rather than a Short. Cut it to about 200 words across 18 to "
+            f"20 scenes, roughly ten to twelve words a scene."
+        )
+    if log and seconds > SHORTS_TARGET_SEC:
+        log.warning(
+            f"{words} words, about {seconds:.0f}s: still a Short, but the "
+            f"best-performing video on the channel is 208 words and 81s"
         )
 
 
@@ -464,15 +518,20 @@ TELLING
 
 SHAPE
 
-- Between 18 and 22 scenes, telling the whole story in about ninety
-  seconds of narration.
-- Two sentences per scene, roughly 12 to 18 words, so each picture is
-  held about four and a half seconds rather than three and a half.
-  That is deliberate and it is what makes ninety seconds affordable:
-  a longer beat needs fewer pictures for the same length of video,
-  and the generator's free allowance is counted in pictures. It also
-  gives a fable room to land -- three and a half seconds is a glimpse,
-  not a scene.
+- Between 18 and 20 scenes, about 200 words in total, telling the whole
+  story in roughly eighty-five seconds of narration. Shorter than it
+  sounds. Say it in fewer words rather than taking another scene.
+- Ten to twelve words a scene. Not more. This is the measured shape of
+  the best-performing video on the channel: 19 scenes, 208 words,
+  eighty-one seconds, and it is the only one viewers watched twice.
+  The worst ran a hundred and five seconds and lost them in eight.
+- The whole video MUST stay under three minutes of narration, and the
+  target is half that. This is not a style preference. The video is
+  vertical, and YouTube publishes a vertical video over three minutes
+  as an ordinary long-form video instead of a Short -- off the Shorts
+  feed, which is where this channel's audience is: 82% of views are on
+  a phone. One story ran a hundred and ninety-three seconds, missed the
+  cliff by thirteen, and reached nobody.
 - Every scene has an IMAGE line, but it need not be a new picture. To
   keep the previous picture, the whole value after IMAGE: is the single
   word same -- the line reads exactly:

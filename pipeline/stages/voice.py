@@ -10,7 +10,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from ..config import VOICES_DIR
+from ..config import VOICES_DIR, env_int
 from ..errors import StageError
 from ..logging_setup import get
 from ..manifest import Episode, Manifest
@@ -57,6 +57,7 @@ def run(ep: Episode, m: Manifest, engine_name: str = "silent",
 
     try:
         _narrate(ep, m, engine, voices_used, log)
+        _refuse_if_too_long_to_be_a_short(m, log)
     finally:
         if fetched and not os.getenv("KEEP_VOICE_REFERENCE"):
             from ..voices import fetch as voice_fetch
@@ -104,6 +105,31 @@ def _narrate_continuously(ep: Episode, m: Manifest, engine, lexicons,
                 scenes=len(m.scenes))
     log.info(f"continuous take, {total:.2f}s across {len(m.scenes)} scenes")
     return True
+
+
+def _refuse_if_too_long_to_be_a_short(m: Manifest, log) -> None:
+    """Stop here rather than publish a vertical video that is not a Short.
+
+    The script stage estimates the length from the word count and asks
+    again when it is too long. This is the measured check, and it runs
+    before a single frame is rendered, because the estimate can be wrong
+    and the cost of being wrong is a video with no audience: YouTube
+    publishes a vertical video over three minutes as long-form, off the
+    Shorts feed.
+
+    Failing loses one slot. Publishing loses the video, which is worse,
+    and the queue hands the same story back to the next run.
+    """
+    ceiling = env_int("SHORTS_CEILING_SEC", 175)
+    total = sum(s.duration_sec or 0 for s in m.scenes)
+    if total > ceiling:
+        raise StageError(
+            f"the narration measured {total:.0f}s, over the {ceiling}s "
+            f"ceiling. A vertical video past three minutes is published as "
+            f"long-form, not a Short, and never reaches the Shorts feed. "
+            f"Shorten the story rather than publishing this."
+        )
+    log.debug(f"{total:.0f}s of narration, inside the {ceiling}s ceiling")
 
 
 def _narrate(ep: Episode, m: Manifest, engine, voices_used, log) -> None:

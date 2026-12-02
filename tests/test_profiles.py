@@ -177,14 +177,20 @@ def test_the_contract_asks_for_the_same_look_as_the_profile():
     assert "3D animated" in profiles.load("storyboard_shorts").IMAGE_STYLE
 
 
-def test_the_contract_asks_for_a_ninety_second_story():
-    """Ninety seconds at roughly four and a half seconds a scene.
+def test_the_contract_asks_for_a_story_that_stays_a_short():
+    """About eighty-five seconds, which is the shape that performed.
 
-    The scene length is the point, not a detail: the free picture
-    allowance is counted in pictures, so holding each one longer is
-    what makes a longer video affordable. Twenty scenes twice a day is
-    forty pictures; twenty-six would be fifty-two, which is at the
-    ceiling and fails on a bad day.
+    It asked for ninety seconds at twelve to eighteen words a scene
+    until 2026-12-02, when the analytics scope finally worked and the
+    numbers arrived: the best video on the channel was 19 scenes, 208
+    words and 81 seconds, watched at 150%; the worst ran 105 seconds and
+    was watched at 8%; and one published at 193 seconds, thirteen
+    seconds past the point where YouTube stops treating a vertical video
+    as a Short, so it never entered the feed that carries 82% of this
+    channel's views.
+
+    The picture budget still has to hold: the free allowance is counted
+    in pictures, and a scene may hold the previous one.
     """
     import re
 
@@ -209,9 +215,13 @@ def test_the_contract_asks_for_a_ninety_second_story():
         f"a video, {worst_case_new * 2:.0f} a day, over what the free "
         f"allowance comfortably gives"
     )
-    assert "ninety seconds" in STORY_CONTRACT
-    assert "12 to 18 words" in STORY_CONTRACT, (
-        "longer lines are what produce the longer beat"
+    assert "eighty-five seconds" in STORY_CONTRACT
+    assert "Ten to twelve words a scene" in STORY_CONTRACT, (
+        "the measured winner is 10.9 words a scene; the model wrote 23.7 "
+        "when the contract allowed up to 18"
+    )
+    assert "three minutes" in STORY_CONTRACT, (
+        "the Shorts cliff is the hard limit and the model has to know it"
     )
 
 
