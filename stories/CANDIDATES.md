@@ -1,6 +1,6 @@
 # Story candidates
 
-Proposed 2026-12-02 08:58 UTC. Nothing here is queued.
+Proposed 2026-12-02 22:12 UTC. Nothing here is queued.
 
 Move a line you want into `stories/QUEUE.md`, as a `- Title`
 list item. That is the only way a story gets made, and it is
@@ -13,15 +13,14 @@ the mass-produced output YouTube's policy names.
 
 ## Candidates
 
-- The Monkey and the Crocodile — Panchatantra, scored 86. A tense river chase and clever escape give high curiosity and vivid visuals, echoing the animal‑conflict appeal of the channel’s hits.
-- The Tortoise and the Geese — Panchatantra, scored 84. Visual contrast of a slow tortoise carried by soaring geese, plus a clear lesson about listening to advice, matches the channel’s animal‑team format.
-- The Monkey and the Dolphin — Jataka, scored 83. A marine setting with a friendly dolphin and clever monkey provides novel underwater visuals and a clever escape story.
-- The Hare and the Lion — Jataka, scored 82. A fast hare outwits a fierce lion, delivering high‑energy chase scenes that echo the tension of “Two Friends and the Bear.”
-- The Ant and the Grasshopper — Aesop, scored 81. Bright insect characters create colorful scenes while teaching a timeless work‑ethic moral that resonates with young viewers.
-- The Mouse and the Lion — Aesop, scored 80. Tiny mouse rescuing a mighty lion delivers dramatic size contrast like “Elephants and the Mice” while remaining a fresh narrative.
-- The Fox and the Grapes — Aesop, scored 79. Simple yet curious “sour grapes” twist, easy to animate with a sly fox and juicy fruit, offering fresh moral content.
-- The Farmer and the Stork — Aesop, scored 78. A net‑caught stork among cranes provides striking visuals and a moral about guilt by association, introducing a new bird‑centric story.
-- The Wolf in Sheep’s Clothing — Aesop, scored 77. Deceptive disguise plot offers suspenseful animation opportunities with wolves and fluffy sheep, delivering a clear caution against hypocrisy.
-- The Dog and His Shadow — Aesop, scored 76. Water reflections make a simple yet engaging visual metaphor for greed, adding variety without repeating existing tales.
-- The Goose That Laid the Golden Eggs — Aesop, scored 75. Gold‑glinting eggs create an eye‑catching hook and explore greed, a moral not yet covered on the channel.
-- The Deer and the Lion — Jataka, scored 74. Elegant deer versus looming lion creates dramatic visual contrast and a moral about humility, offering a less‑used animal pairing.
+- The Ant and the Elephant — Panchatantra, scored 85. A tiny, clever ant outwits a massive elephant, sparking curiosity, offering vivid size‑contrast animation, and fits the animal‑versus‑strength theme while being fresh for the channel.
+- The Tortoise and the Geese — Panchatantra, scored 84. A high‑flight adventure where a cautious tortoise learns the danger of hubris, offering striking aerial visuals and a moral echoing the “listen to advice” theme that resonated before.
+- The Hare and the Tortoise — Aesop, scored 83. A timeless race‑against‑odds story that invites dynamic motion graphics, reinforces perseverance, and complements the channel’s successful animal‑competition narratives.
+- The Sparrow and the Elephant — Hitopadesha, scored 81. A tiny bird’s clever plan to save a village from an elephant showcases humor, vivid jungle scenes, and a fresh animal‑size contrast not yet explored.
+- The Lion, the Bull and the Jackal — Hitopadesha, scored 80. Three characters with shifting alliances create intrigue and moral twists, allowing colourful savanna settings and keeping the “lion‑jackal” dynamic that performed well.
+- The Deer and the Lion — Jataka, scored 80. A shy deer’s clever escape from a hungry lion provides tension, lush forest scenery, and a fresh moral about using intellect over strength.
+- The Mice and the Farmer’s Wife — Panchatantra, scored 79. Mice outsmart a human antagonist, delivering suspenseful hide‑and‑seek visuals and a moral about humility, expanding the “mouse‑human” dynamic already popular.
+- The Farmer and the Stork — Aesop, scored 78. A farm‑yard tale of gratitude turned betrayal, perfect for bright countryside imagery and a clear lesson on helping the wrong people, distinct from existing videos.
+- The Clever Parrot and the King — Hitopadesha, scored 78. A talkative bird reveals court conspiracies, allowing vibrant palace visuals and a witty moral about truth‑telling, diversifying the animal‑human interaction lineup.
+- The Fox and the Grapes — Aesop, scored 77. The sour‑grapes fable delivers a relatable psychological twist, simple yet expressive animation opportunities, and adds a new species (fox) to the roster.
+- The Wolf and the Crane — Aesop, scored 76. A reciprocal‑help story with a twist of betrayal, offering contrasting predator‑prey designs and a moral on gratitude, filling a niche not yet covered.
