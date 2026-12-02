@@ -67,7 +67,15 @@ STORY_SOURCE = "Panchatantra"
 YOUTUBE_CATEGORY_ID = "27"
 LANGUAGE = "en"
 
+# What a trending headline has to mention before it counts as relevant
+# to a channel that retells fables. The first list was inherited from
+# when this was a finance-and-history channel -- space, ocean, empire,
+# shipwreck, fossil -- and matched nothing a fable is about, which is
+# one reason the proposer reported zero topics every run. These are the
+# words that actually appear in the titles of stories like these.
 TREND_KEYWORDS = (
-    "history", "ancient", "archive", "discovery", "empire", "ocean",
-    "space", "map", "language", "ruins", "mystery", "forgotten",
+    "fable", "folk tale", "folktale", "moral", "story", "stories",
+    "bedtime", "legend", "myth", "parable", "tale",
+    "king", "jackal", "lion", "monkey", "crow", "tortoise", "elephant",
+    "clever", "greed", "friendship", "trickster", "wisdom", "foolish",
 )

@@ -63,12 +63,18 @@ def _performance(rows: list[dict], best: int = 5) -> str:
 def prompt_for(source: str, topics: list, performance: list[dict],
                avoid: set[str], wanted: int = DEFAULT_WANTED) -> str:
     """What to ask the writer for."""
-    return f"""Propose {wanted} stories for a short-video channel that
-retells {source} and other public-domain folk tales.
-
+    # A section that says "(no trend signals found)" is worse than no
+    # section: it asks the model to prefer stories touching something
+    # that is not there. This channel retells a fixed public-domain
+    # corpus, so trends are a bonus, never the basis.
+    discussed = (f"""
 WHAT IS CURRENTLY BEING DISCUSSED (from trending sources):
 {_evidence(topics)}
+""" if topics else "")
 
+    return f"""Propose {wanted} stories for a short-video channel that
+retells {source} and other public-domain folk tales.
+{discussed}
 WHAT HAS ACTUALLY HELD ATTENTION ON THIS CHANNEL:
 {_performance(performance)}
 
@@ -79,8 +85,8 @@ RULES
   collection, leave it out.
 - Do not propose any of these, which are made or queued already:
   {', '.join(sorted(avoid)) or '(none)'}
-- Prefer stories whose subject touches what is being discussed, but
-  never force it: a weak link is worse than no link.
+- Prefer stories close in kind to the ones that held attention above.
+  A weak link to a trending subject is worse than no link at all.
 - Score each out of 100: curiosity 30, how well it can be shown in
   pictures 30, how close it sits to what has held attention here 25,
   how little it repeats what is already made 15.
@@ -90,8 +96,19 @@ FORMAT, one per line, nothing else:
 """
 
 
-LINE = re.compile(r"^-\s*(?P<title>[^|]+)\|(?P<source>[^|]+)\|"
-                  r"\s*(?P<score>\d{1,3})\s*\|(?P<why>.+)$")
+# Liberal on purpose. The first version required a leading "- " and all
+# four fields, and on 2026-12-01 it turned a real answer into zero rows
+# without saying so -- the file read "(the writer returned nothing
+# usable)" and nobody could tell whether the model had failed or the
+# regex had. A bullet may be "-", "*" or "1.", the score may be missing,
+# and the reason may be absent; only a title and a collection are
+# required, because those are the two things a person needs in order to
+# choose.
+LINE = re.compile(
+    r"^(?:[-*\u2022]|\d{1,2}[.)])?\s*(?P<title>[^|]+?)\s*\|"
+    r"\s*(?P<source>[^|]+?)\s*"
+    r"(?:\|\s*(?P<score>\d{1,3})\s*)?"
+    r"(?:\|\s*(?P<why>.*))?$")
 
 
 def parse(text: str) -> list[dict]:
@@ -101,12 +118,20 @@ def parse(text: str) -> list[dict]:
         m = LINE.match(line.strip())
         if not m:
             continue
-        score = int(m.group("score"))
+        title = m.group("title").strip().strip("*_`")
+        collection = m.group("source").strip()
+        # A header row the model echoed, or a markdown table rule.
+        if not title or set(title) <= set("-| ") or title.lower() in (
+                "title", "story", "name"):
+            continue
+        raw_score = m.group("score")
         out.append({
-            "title": m.group("title").strip(),
-            "source": m.group("source").strip(),
-            "score": min(100, max(0, score)),
-            "why": m.group("why").strip(),
+            "title": title,
+            "source": collection,
+            # No score is not a reason to drop a usable suggestion; it
+            # sorts in the middle until a person reads it.
+            "score": min(100, max(0, int(raw_score))) if raw_score else 50,
+            "why": (m.group("why") or "").strip(),
         })
     out.sort(key=lambda r: r["score"], reverse=True)
     return out
@@ -227,6 +252,16 @@ def propose(profile, wanted: int = DEFAULT_WANTED, write: bool = True,
     rows = parse(text)
     log.info(f"{len(rows)} candidates from {len(topics)} trend topic(s) "
              f"and {len(performance)} measured video(s)")
+    if not rows:
+        # Without this the failure is undiagnosable: the file says the
+        # writer returned nothing usable and there is no way to tell
+        # whether the model answered badly or the parser rejected a good
+        # answer. It cost a day of looking in the wrong place.
+        head = " / ".join(line.strip() for line in text.splitlines()
+                          if line.strip())[:400]
+        log.warning(
+            f"nothing parsed from {len(text)} characters of answer. "
+            f"It began: {head or '(empty)'}")
 
     if write:
         CANDIDATES_FILE.parent.mkdir(parents=True, exist_ok=True)

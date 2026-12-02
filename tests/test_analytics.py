@@ -290,3 +290,77 @@ def test_analytics_refuses_on_the_token_not_the_variable(tmp_path, monkeypatch):
 
     with pytest.raises(ConfigError, match="does not carry the analytics scope"):
         an._client()
+
+
+# ---- the proposer that reported nothing every run ----------------------
+
+
+def test_a_usable_suggestion_survives_an_unexpected_format():
+    """It required "- " and all four fields, and dropped everything else
+    without a word. On 2026-12-01 the candidates file read "(the writer
+    returned nothing usable)" and there was no way to tell whether the
+    model had failed or the regex had."""
+    from pipeline.candidates import parse
+
+    for line in (
+        "- The Blue Jackal | Panchatantra | 82 | A jackal dyes himself king.",
+        "* The Golden Goose | Jataka | 74 | Greed undoes a gift.",
+        "1. The Ant and the Grasshopper | Aesop | 65 | Work before winter.",
+        "The Clever Hare | Jataka | 70 | A hare outwits a lion.",
+        "- The Mice and the Elephants | Panchatantra | Small friends repay.",
+        "- The Crow and the Pitcher | Aesop | 60",
+    ):
+        rows = parse(line)
+        assert len(rows) == 1, f"dropped a usable suggestion: {line!r}"
+        assert rows[0]["title"]
+        assert rows[0]["source"]
+        assert 0 <= rows[0]["score"] <= 100
+
+
+def test_a_missing_score_sorts_in_the_middle_rather_than_being_dropped():
+    from pipeline.candidates import parse
+
+    rows = parse("- The Mice and the Elephants | Panchatantra | they repay")
+    assert rows[0]["score"] == 50
+
+
+def test_prose_and_table_furniture_are_still_refused():
+    from pipeline.candidates import parse
+
+    for line in ("Here are five stories you might consider.",
+                 "- Title | Collection | Score | Why",
+                 "|---|---|---|---|",
+                 "- Story | Source | Score"):
+        assert parse(line) == [], f"accepted furniture: {line!r}"
+
+
+def test_the_prompt_drops_the_trend_section_when_there_is_nothing_in_it():
+    """A section reading "(no trend signals found)" asks the model to
+    prefer stories touching something that is not there. This channel
+    retells a fixed corpus; trends are a bonus, never the basis."""
+    from pipeline.candidates import prompt_for
+
+    bare = prompt_for("Panchatantra", [], [], set(), wanted=5)
+    assert "CURRENTLY BEING DISCUSSED" not in bare
+    assert "no trend signals found" not in bare
+    assert "Panchatantra" in bare
+
+    class Topic:
+        label = "ancient shipwreck found"
+        signals = [1, 2]
+
+    withtopics = prompt_for("Panchatantra", [Topic()], [], set(), wanted=5)
+    assert "CURRENTLY BEING DISCUSSED" in withtopics
+
+
+def test_the_story_profiles_look_for_story_words():
+    """The keywords were inherited from a finance-and-history channel --
+    space, ocean, empire, shipwreck -- and matched nothing a fable is
+    about, so every run reported zero topics."""
+    import importlib
+
+    for name in ("storyboard", "storyboard_shorts"):
+        words = importlib.import_module(f"profiles.{name}").TREND_KEYWORDS
+        assert "fable" in words and "moral" in words
+        for stale in ("shipwreck", "fossil", "climate", "space"):
+            assert stale not in words, f"{name} still looks for {stale!r}"
