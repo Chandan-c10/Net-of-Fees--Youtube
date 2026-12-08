@@ -1,6 +1,6 @@
 # Story candidates
 
-Proposed 2026-12-07 09:11 UTC. Nothing here is queued.
+Proposed 2026-12-08 11:27 UTC. Nothing here is queued.
 
 Move a line you want into `stories/QUEUE.md`, as a `- Title`
 list item. That is the only way a story gets made, and it is
@@ -13,14 +13,14 @@ the mass-produced output YouTube's policy names.
 
 ## Candidates
 
-- The Boy Who Cried Wolf — Aesop, scored 87. Well‑known cautionary story with strong visual drama (shepherd, wolf, villagers), driving high curiosity.
-- The Fox and the Grapes — Aesop, scored 85. Classic “sour grapes” tale with high curiosity, vivid vineyard setting, and a familiar yet untapped story.
-- The Ant and the Dove — Aesop, scored 84. Shows reciprocal kindness, offers small‑scale forest visuals, and fits the animal‑friendship theme that draws viewers.
-- The Lion, the Bear and the Fox — Hitopadesha, scored 83. Tri‑character conflict mirrors earlier lion‑bear dynamics, vivid jungle tableau, and introduces a strategic twist.
-- The Farmer and the Snake — Panchatantra, scored 82. Highlights trust and betrayal, offers striking earth‑and‑reptile visuals, and aligns with the channel’s moral‑focused hits.
-- The Wolf in Sheep’s Clothing — Aesop, scored 81. Deceptive predator theme, good for dramatic reveals, and ties to previous animal‑danger stories.
-- The Dog and His Reflection — Aesop, scored 80. Relatable greed lesson, easy to depict with water reflections, resonating with viewers who enjoy moral twists.
-- The Clever Deer — Jataka, scored 79. Exotic Indian forest setting, cleverness of a deer, and a fresh cultural angle not yet explored.
-- The Farmer and the Stork — Aesop, scored 78. A simple moral about gratitude versus deceit, visually rich farmyard characters, and fresh compared to existing fables.
-- The Foolish Hare — Jataka, scored 77. Humorous overconfidence, quick pacing, and a new rabbit character distinct from earlier bear duo.
-- The Tortoise and the Geese — Aesop, scored 76. Uncommon Aesop fable, visual potential in sky‑borne birds and a slow turtle, adding novelty to the lineup.
+- The Monkey King — Jataka, scored 90. Epic leadership tale with many characters, rich visual possibilities, and high curiosity, offering a fresh monkey‑centric story beyond existing ones.
+- The Elephant and the Goat — Hitopadesha, scored 88. Exotic pairing offers striking visuals, a moral about unlikely friendship, and fits the Panchatantra‑like vibe while being new to the channel.
+- The Hare and the Lion — Jataka, scored 85. Clever hare outwits a lion, providing vivid savanna scenes and a wit‑over‑strength lesson, complementing existing lion stories without duplication.
+- The Tortoise and the Geese — Aesop, scored 84. Unique visual of turtles being carried by geese, strong moral about listening, and fresh animal dynamics that suit picture‑heavy storytelling.
+- The Wolf in Sheep’s Clothing — Aesop, scored 82. Suspenseful disguise narrative, dramatic visual potential, and a relevant moral about deception, distinct from current uploads.
+- The Fox and the Crow — Aesop, scored 80. Classic flattery plot with colorful bird and sly fox, strong visual contrast and a timeless lesson, absent from the current catalog.
+- The Farmer and the Stork — Aesop, scored 78. Simple yet moral tale of guilt and consequence, easy to animate with farm scenery, aligning with past fables while offering a new perspective.
+- The Farmer and the Snake — Aesop, scored 77. Moral about gratitude and kindness, simple rural backdrop, easy to picture, and not yet featured on the channel.
+- The Dog and the Shadow — Aesop, scored 76. Engaging greed theme illustrated by reflections, visually striking and thematically similar to “debt nobody mentioned” but with a fresh twist.
+- The Ant and the Grasshopper — Aesop, scored 75. Well‑known work‑ethic fable easy to animate with insects, aligns with moral focus, and while familiar, remains untapped on the channel.
+- The Stag and the Wolf — Aesop, scored 73. Tension‑filled predator‑prey chase, clear visual action, and a cautionary moral, providing moderate novelty.
