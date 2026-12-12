@@ -1,6 +1,6 @@
 # Story candidates
 
-Proposed 2026-12-11 15:56 UTC. Nothing here is queued.
+Proposed 2026-12-12 15:12 UTC. Nothing here is queued.
 
 Move a line you want into `stories/QUEUE.md`, as a `- Title`
 list item. That is the only way a story gets made, and it is
@@ -13,14 +13,15 @@ the mass-produced output YouTube's policy names.
 
 ## Candidates
 
-- The Ant and the Grasshopper — Aesop, scored 90. Bright, seasonal imagery and a clear “work‑hard‑play‑hard” moral make it instantly relatable and highly visual.
-- The Fox and the Grapes — Aesop, scored 88. Simple yet witty, the fox’s sour‑grapes reaction offers a memorable lesson and vivid colour contrasts for animation.
-- The Tortoise and the Geese — Panchatantra, scored 86. A quirky rescue‑by‑flight tale with dramatic tension and striking bird‑and‑turtle visuals that echo the channel’s successful animal fables.
-- The Wolf in Sheep’s Clothing — Aesop, scored 85. Clever disguise drama provides strong visual gag potential and a timeless caution about false appearances.
-- The Stag and the Lion — Jataka, scored 84. A noble deer outwits a predator, delivering a moral on humility while offering lush forest scenery for animation.
-- The Clever Deer and the Hunter — Hitopadesha, scored 83. A chase through dense woods lets animators showcase dynamic movement and ends with a sharp lesson on cleverness over strength.
-- The Farmer and the Stork — Aesop, scored 82. A trapped bird pleading innocence creates empathetic tension and a clear “you reap what you sow” message, easy to dramatize.
-- The Lion, the Goat, and the Deer — Panchatantra, scored 81. Three animals negotiate a perilous crossing, delivering layered morals and plenty of contrasting character designs.
-- The Two Frogs and the Well — Aesop, scored 80. A compact, suspenseful story of misjudged ambition that translates well into bright, underwater visuals and a simple moral.
-- The Dog and His Shadow — Aesop, scored 79. A reflective water scene offers visual metaphor opportunities while reinforcing the classic “greed leads to loss” lesson.
-- The Elephant and the Sparrow — Jataka, scored 78. A gentle giant befriends a tiny bird, providing heart‑warming contrast and a moral on kindness, perfect for colorful, emotive animation.
+- Monkey and the Crocodile — Panchatantra, scored 92. A tense river chase lets kids see cleverness win over brute strength, perfect for vivid animation.
+- The Ant and the Grasshopper — Aesop’s Fables, scored 90. Seasonal contrast and a catchy “work‑hard‑play‑hard” moral make it instantly relatable and visually rich.
+- The Fox and the Grapes — Aesop’s Fables, scored 88. Simple characters, a memorable “sour grapes” line, and bright vineyard scenery draw strong curiosity.
+- The Tortoise and the Hare — Aesop’s Fables, scored 87. A classic race lets you play with speed vs. steadiness, easy to dramatize and still fresh for new viewers.
+- The Wise Parrot and the Foolish King — Jataka, scored 85. A regal court plus a chatty bird offers striking costumes and a clear lesson on listening to counsel.
+- The Hare and the Lion — Jataka, scored 84. A timid hare outwits a ferocious lion, echoing popular “small‑but‑smart” tropes that viewers love.
+- The Farmer and the Stork — Aesop’s Fables, scored 82. A garden setting, a trapped bird, and a moral about kindness vs. suspicion translate well to quick visual storytelling.
+- The Dog and the Shadow — Aesop’s Fables, scored 81. A simple water‑reflection gag creates visual humor while teaching greed’s pitfalls.
+- The Elephant and the Goat — Panchatantra, scored 80. Contrasting a massive elephant with a tiny goat yields comic size play and a moral about humility.
+- The Wolf and the Crane — Aesop’s Fables, scored 79. A rescue‑and‑betrayal plot offers dramatic tension and clean animal silhouettes for clear animation.
+- The Two Frogs and the Well — Aesop’s Fables, scored 78. A short, suspenseful dive into darkness lets you experiment with lighting while warning against blind obedience.
+- The Lion and the Mouse — Aesop’s Fables, scored 77. A tiny mouse helping a mighty lion flips expectations, perfect for cute close‑ups and an uplifting moral.
