@@ -78,3 +78,13 @@ Running out of titles is the one way the channel stops.
 # The Thirsty Crow
 # The Lion and the Clever Rabbit
 # The Two Friends and the Bear
+
+# Refilled 2026-12-14, from the proposer's own candidates.
+- The Tortoise and the Geese
+- The Wise Parrot and the Foolish King
+- The Bear and the Two Travelers
+- The Crow and the Pitcher
+- The Wolf in Sheep's Clothing
+- The Mouse and the Lion
+- The Elephant and the Mice
+- The Goat and the Snake
