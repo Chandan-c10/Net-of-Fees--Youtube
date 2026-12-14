@@ -83,6 +83,9 @@ jobs:
       SCRIPT_ORDER: ${{ inputs.script_order || vars.SCRIPT_ORDER || 'gemini,groq,ollama' }}
       CONTENT_GATE: ${{ vars.CONTENT_GATE || secrets.CONTENT_GATE }}
       QUEUE_LOW_AT: ${{ vars.QUEUE_LOW_AT || secrets.QUEUE_LOW_AT }}
+      # Set to 0 to make an empty queue stop the channel again, which is
+      # what it did for six days in December.
+      QUEUE_AUTOFILL: ${{ vars.QUEUE_AUTOFILL || secrets.QUEUE_AUTOFILL }}
       AUTO_APPROVE_GATE_1: ${{ vars.AUTO_APPROVE_GATE_1 || secrets.AUTO_APPROVE_GATE_1 }}
       AUTO_APPROVE_GATE_2: ${{ vars.AUTO_APPROVE_GATE_2 || secrets.AUTO_APPROVE_GATE_2 }}
       YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || secrets.YOUTUBE_PRIVACY }}
@@ -169,10 +172,27 @@ jobs:
           python - <<'PY'
           import os, pathlib
           from pipeline import queue
+          from pipeline.logging_setup import get
+          log = get(None, "queue")
           wanted = os.getenv("WANTED_TITLE", "").strip()
           title = wanted or queue.next_title()
+          if not title and queue.autofill():
+              # The queue reached zero on 2026-12-08 and the channel
+              # published nothing for six days across eleven runs, while
+              # the proposer wrote a fresh candidates file on every one
+              # of those days. Refilling here is not written back to the
+              # repo on purpose: the record of what was made lives in
+              # the bucket, so the next run recomputes the same answer
+              # without a commit that could race the candidates push.
+              added = queue.refill(log=log)
+              if added:
+                  print(f"::warning title=queue::the queue was empty; took "
+                        f"{len(added)} title(s) from the candidates: "
+                        f"{', '.join(added)}")
+              title = queue.next_title()
           if not title:
-              print("::error::the story queue is empty. Add titles to "
+              print("::error::the story queue is empty and the candidates "
+                    "file offers nothing new. Add titles to "
                     "stories/QUEUE.md or the channel stops.")
               raise SystemExit(1)
           eid = queue.episode_id_for(title)

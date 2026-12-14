@@ -18,6 +18,7 @@ run.
 from __future__ import annotations
 
 import re
+from datetime import UTC, datetime
 from pathlib import Path
 
 from .config import EPISODES_DIR, ROOT
@@ -113,6 +114,90 @@ def next_title(path: Path | None = None,
     """The next story to make, or None when the list is spent."""
     left = remaining(path, episodes_dir)
     return left[0] if left else None
+
+
+CANDIDATES_FILE = ROOT / "stories" / "CANDIDATES.md"
+
+# "- The Blue Jackal — Panchatantra, scored 86. A jackal who dyes..."
+_CANDIDATE = re.compile(
+    r"^-\s*(?P<title>[^\u2014|]+?)\s*[\u2014|]\s*(?P<source>[^,]+),"
+    r"\s*scored\s*(?P<score>\d{1,3})\b")
+
+
+def proposed(path: Path | None = None) -> list[tuple[str, str, int]]:
+    """Titles the proposer has suggested, best first.
+
+    Read from the candidates file the analytics run writes every day.
+    Parsed rather than trusted: a line that is not in the documented
+    shape is prose, and prose is not a story.
+    """
+    path = path or CANDIDATES_FILE
+    if not path.exists():
+        return []
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        m = _CANDIDATE.match(line.strip())
+        if m:
+            out.append((m.group("title").strip(),
+                        m.group("source").strip(),
+                        int(m.group("score"))))
+    out.sort(key=lambda row: row[2], reverse=True)
+    return out
+
+
+def autofill() -> bool:
+    """Whether an empty queue may refill itself from the candidates.
+
+    The queue was a person's job on purpose: a channel that queued its
+    own suggestions is closer to the mass-produced output YouTube's
+    policy names, and that reasoning still stands for choosing WHAT to
+    make.
+
+    It stops being the right trade when the queue reaches zero. On
+    2026-12-08 it did, and the channel published nothing for six days
+    across eleven failed runs while the proposer wrote a fresh list of
+    candidates every single one of those days. A gate that stops the
+    channel for a week is not oversight, it is an outage.
+
+    So: a person still chooses from the candidates in the ordinary
+    course, and this only runs when the alternative is publishing
+    nothing at all. Set QUEUE_AUTOFILL=0 to prefer the outage.
+    """
+    import os
+    return os.getenv("QUEUE_AUTOFILL", "1").strip().lower() not in (
+        "0", "false", "no", "off")
+
+
+def refill(path: Path | None = None, episodes_dir: Path | None = None,
+           want: int = 8, log=None) -> list[str]:
+    """Top the queue up from the proposer's candidates. Titles added.
+
+    Only ever appends, never reorders or removes: the file is a person's
+    working document and a machine that rewrote it would be a machine
+    that lost someone's note.
+    """
+    path = path or QUEUE_FILE
+    already = {_key(t) for t in titles(path)} | made(episodes_dir)
+    fresh = [t for t, _src, _score in proposed() if _key(t) not in already]
+    if not fresh:
+        if log:
+            log.warning(
+                "the queue is empty and the candidates file offers nothing "
+                "new to add; a person has to put titles in stories/QUEUE.md")
+        return []
+    picked = fresh[:want]
+    stamp = datetime.now(UTC).strftime("%Y-%m-%d")
+    block = (f"\n# Added automatically on {stamp}, because the queue was "
+             f"empty and\n# the channel would otherwise have published "
+             f"nothing. Chosen from the\n# proposer's own candidates, "
+             f"best score first.\n"
+             + "\n".join(f"- {t}" for t in picked) + "\n")
+    path.write_text(path.read_text(encoding="utf-8").rstrip("\n") + "\n"
+                    + block, encoding="utf-8")
+    if log:
+        log.warning(f"queue was empty; added {len(picked)} title(s) from the "
+                    f"candidates: {', '.join(picked)}")
+    return picked
 
 
 def episode_id_for(title: str, episodes_dir: Path | None = None) -> str:
