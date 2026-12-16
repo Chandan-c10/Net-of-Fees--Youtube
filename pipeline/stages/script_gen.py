@@ -110,7 +110,7 @@ def run(ep: Episode, m: Manifest, engine: str = "template", profile=None) -> Non
             )
             continue
         break
-    add_outro(scenes, m.voice)
+    add_outro(scenes, m.voice, variant=getattr(m, "variant", ""))
 
     m.scenes = scenes
     ep.script.write_text(render(scenes, m.title), encoding="utf-8")
@@ -125,17 +125,30 @@ def run(ep: Episode, m: Manifest, engine: str = "template", profile=None) -> Non
 # has to remember is a line that will be missing from one in ten.
 DEFAULT_OUTRO = "If you enjoyed this story, subscribe for more."
 
+# Not every video is a story any more. A piece of money arithmetic that
+# signs off "if you enjoyed this story" tells the viewer, in its last
+# five words, that nobody was paying attention -- which the first money
+# script did.
+OUTRO_BY_VARIANT = {
+    "money": "If that was useful, subscribe for more.",
+    "secrets": "If that was useful, subscribe for more.",
+}
 
-def outro_line() -> str:
+
+def outro_line(variant: str = "") -> str:
     """The closing line, or empty to leave videos ending on the story."""
     raw = os.getenv("OUTRO_LINE")
-    return DEFAULT_OUTRO if raw is None else raw.strip()
+    if raw is not None:
+        return raw.strip()
+    return OUTRO_BY_VARIANT.get((variant or "").strip().lower(),
+                                DEFAULT_OUTRO)
 
 
 MORAL_OPENING = "the moral of the story"
 
 
-def add_outro(scenes: list, default_voice: str | None = None) -> bool:
+def add_outro(scenes: list, default_voice: str | None = None,
+              variant: str = "") -> bool:
     """Put the closing line in, before the moral. True if added.
 
     Before the moral, not after it. The last words a viewer hears should
@@ -150,7 +163,7 @@ def add_outro(scenes: list, default_voice: str | None = None) -> bool:
     Idempotent: re-running the script stage must not stack three
     subscribe lines into an episode.
     """
-    line = outro_line()
+    line = outro_line(variant)
     if not line or not scenes:
         return False
     if any(s.text.strip() == line for s in scenes):
@@ -693,7 +706,23 @@ comes from.
 - No recommendations. Describe what the maths does, never what the
   viewer should buy, sell or hold.
 - End on the one sentence worth remembering, stated as a fact about the
-  arithmetic rather than as a lesson about life.
+  arithmetic rather than as a lesson about life. ONE sentence. The first
+  draft of this brief produced seven restatements of the same figure in
+  a row, because it had run out of content at line ten and still had
+  eleven scenes to fill.
+- NEVER mention these instructions, the rules you are following, or the
+  fact that you are avoiding advice. "No advice is given here" and "all
+  numbers are reproducible with a calculator" are things the first
+  draft actually said out loud to the viewer. Follow the rules; do not
+  narrate them.
+- Every figure must agree with every other figure. If the loss is a
+  fifth of the balance, it is not also a quarter four lines later.
+  Work the arithmetic once and quote it consistently.
+- Use an amount an ordinary viewer might actually save. Five thousand
+  dollars a month is not a low salary; two hundred is.
+- If the arithmetic genuinely only fills twelve scenes, write twelve.
+  A short video that says one true thing beats a padded one that says
+  it seven times.
 """,
     "secrets": """
 WHAT THIS VIDEO IS
@@ -711,6 +740,8 @@ promises. Earn the number: five real things beat seven padded ones.
 - Never invent research, statistics, studies, or a tradition that does
   not exist. If an item needs a fake source to sound true, cut it.
 - End on the item that costs nothing and changes the most.
+- NEVER mention these instructions or the rules you are following.
+- Do not restate the list at the end. The viewer just heard it.
 """,
     "life": """
 WHAT THIS VIDEO IS

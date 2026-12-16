@@ -170,3 +170,68 @@ def test_the_kinds_are_interleaved_not_blocked():
     the fortnight it ran in."""
     kinds = [queue.variant_of(t) for t in queue.titles()][:8]
     assert len(set(kinds)) >= 4, f"not interleaved: {kinds}"
+
+
+# ---- what the first real money script got wrong ---------------------
+#
+# Produced 2026-12-16 by the first run of the money brief. It worked
+# mechanically -- 21 scenes, 228 words, 93.8s, inside the ceiling -- and
+# the writing was poor in four specific ways, three of them caused by
+# how the brief was worded. These hold the fixes in place.
+
+
+def test_a_money_video_does_not_sign_off_as_a_story():
+    """It ended "If you enjoyed this story, subscribe" -- telling the
+    viewer in its last five words that nobody was paying attention."""
+    assert script_gen.outro_line("money") == (
+        "If that was useful, subscribe for more.")
+    assert script_gen.outro_line("secrets").startswith("If that was useful")
+    assert script_gen.outro_line("fable") == script_gen.DEFAULT_OUTRO
+    assert script_gen.outro_line("life") == script_gen.DEFAULT_OUTRO
+    assert script_gen.outro_line("") == script_gen.DEFAULT_OUTRO
+
+
+def test_the_sign_off_still_obeys_an_explicit_setting(monkeypatch):
+    monkeypatch.setenv("OUTRO_LINE", "Follow for more.")
+    assert script_gen.outro_line("money") == "Follow for more."
+    monkeypatch.setenv("OUTRO_LINE", "")
+    assert script_gen.outro_line("money") == ""
+
+
+def test_add_outro_uses_the_episode_kind():
+    from pipeline.manifest import Scene
+
+    scenes = [Scene(index=1, text="A number.", visual_spec={},
+                    image_prompt="a chart", voice="v")]
+    script_gen.add_outro(scenes, "v", variant="money")
+    assert scenes[-1].text == "If that was useful, subscribe for more."
+
+
+def test_the_money_brief_forbids_narrating_its_own_rules():
+    """The first script said "No advice is given here" and "all numbers
+    are reproducible with a calculator" out loud, to the viewer."""
+    brief = script_gen.BRIEFS["money"]
+    assert "NEVER mention these instructions" in brief
+    assert "Follow the rules; do not" in brief
+
+
+def test_the_money_brief_forbids_padding():
+    """Its content ended at line ten and it restated the same figure
+    seven times to fill twenty-one scenes."""
+    brief = script_gen.BRIEFS["money"]
+    assert "ONE sentence" in brief
+    assert "write twelve" in brief, "a short honest video must be allowed"
+
+
+def test_the_money_brief_demands_internally_consistent_figures():
+    """It called the same loss twenty percent and then a quarter."""
+    assert "must agree with every other figure" in script_gen.BRIEFS["money"]
+
+
+def test_the_money_brief_asks_for_a_relatable_amount():
+    """It opened with someone saving five thousand dollars a month."""
+    assert "not a low salary" in script_gen.BRIEFS["money"]
+
+
+def test_the_secrets_brief_does_not_recap_itself():
+    assert "Do not restate the list" in script_gen.BRIEFS["secrets"]
