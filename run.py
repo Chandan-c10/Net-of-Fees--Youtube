@@ -235,6 +235,7 @@ def cmd_new(args) -> int:
         profile=args.profile or settings.profile,
         voice=args.voice or settings.voice,
         title=args.title or "",
+        variant=getattr(args, "variant", "") or "",
     )
     logging_setup.configure(ep.log, args.verbose)
     log = logging_setup.get(episode_id, "new")
@@ -436,6 +437,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="command")
 
     new = sub.add_parser("new", help="create an episode and export its data")
+    new.add_argument("--variant", default="",
+                     help="which content experiment this is, e.g. money")
     new.add_argument("--recipe", default="fee_drag")
     new.add_argument("--id")
     new.add_argument("--title")
@@ -503,6 +506,8 @@ def build_parser() -> argparse.ArgumentParser:
     pd.set_defaults(func=cmd_publish_due)
 
     an = sub.add_parser("analytics", help="what happened after publishing")
+    an.add_argument("--by-variant", action="store_true",
+                    help="group the figures by the kind of video")
     an.add_argument("--collect", action="store_true",
                     help="fetch the latest figures from YouTube")
     an.add_argument("--channel", default="default")
@@ -723,6 +728,20 @@ def cmd_analytics(args) -> int:
             print(f"    {eid}: {why}")
         if result["failed"]:
             print()
+
+    if getattr(args, "by_variant", False):
+        groups = analytics.by_variant()
+        if not groups:
+            print("  nothing collected yet.")
+            return 0
+        print(f"\n  {'kind':10}{'videos':>7}{'views':>7}{'each':>7}"
+              f"{'watched':>9}{'best':>7}{'subs':>6}")
+        for g in groups:
+            print(f"  {g['variant']:10}{g['videos']:>7}{g['views']:>7}"
+                  f"{g['views_each']:>7}{g['watched_pct']:>8}%"
+                  f"{g['best_pct']:>7}{g['subscribers']:>6}")
+        print(f"\n  {analytics.verdict(groups)}\n")
+        return 0
 
     rows = analytics.table()
     if not rows:

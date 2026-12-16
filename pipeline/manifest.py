@@ -91,6 +91,12 @@ class Manifest:
     series_episode: int | None = None
     tier: str = "A"
     recipe: str = ""
+    # Which content experiment this episode belongs to, e.g. "money",
+    # "fable", "life". Recorded so that when the figures come back they
+    # can be grouped by the kind of video rather than only by date --
+    # the channel spent six weeks unable to answer "which kind works"
+    # because nothing wrote down which kind each video was.
+    variant: str = ""
     voice: str = "chandan_en"
     scenes: list[Scene] = field(default_factory=list)
     stages: dict[str, StageState] = field(default_factory=dict)

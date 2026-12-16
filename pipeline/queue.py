@@ -58,6 +58,29 @@ def titles(path: Path | None = None) -> list[str]:
     return out
 
 
+# "- [money] What a 2% fee actually costs you" -- the tag says which
+# content experiment the title belongs to, and is not part of the title.
+_TAG = re.compile(r"^\[(?P<tag>[a-z0-9_-]{1,16})\]\s*(?P<rest>.+)$", re.I)
+
+
+def split_variant(title: str) -> tuple[str, str]:
+    """A queued line as (variant, title). No tag means no variant."""
+    m = _TAG.match(title.strip())
+    if not m:
+        return "", title.strip()
+    return m.group("tag").lower(), m.group("rest").strip()
+
+
+def variant_of(title: str) -> str:
+    return split_variant(title)[0]
+
+
+def plain(title: str) -> str:
+    """The title without its experiment tag, which is what gets said
+    out loud, put on the thumbnail and typed into YouTube."""
+    return split_variant(title)[1]
+
+
 def _was_posted(manifest: dict) -> bool:
     """Whether this episode actually went out somewhere."""
     for row in manifest.get("platform_posts") or []:

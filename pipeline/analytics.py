@@ -141,6 +141,11 @@ def published_episodes(target: archive.Target | None = None) -> list[dict]:
                     "title": m.get("title", ""),
                     "posted_at": row.get("posted_at", ""),
                     "scenes": len(m.get("scenes", [])),
+                    # Which content experiment this was. Without it the
+                    # figures can be grouped by date and by nothing
+                    # else, which is why six weeks of videos could not
+                    # answer "which kind works".
+                    "variant": m.get("variant", "") or "fable",
                     "written_by": (m.get("stages", {}).get("script", {})
                                    .get("data", {}).get("written_by", "")),
                 })
@@ -183,6 +188,57 @@ def collect(channel: str = "default", target: archive.Target | None = None,
              f"{len(failed)} failed")
     return {"measured": measured, "no_data": empty, "failed": failed,
             "episodes": len(episodes)}
+
+
+def by_variant(rows: list[dict] | None = None) -> list[dict]:
+    """The figures grouped by the kind of video, best-watched first.
+
+    The experiment's whole purpose. A mean over a handful of videos is
+    weak evidence, so the count comes back with it and the caller is
+    expected to say so out loud rather than quietly rank four numbers
+    that are each one viewer wide.
+    """
+    rows = table() if rows is None else rows
+    buckets: dict[str, list[dict]] = {}
+    for row in rows:
+        buckets.setdefault(row.get("variant") or "fable", []).append(row)
+    out = []
+    for name, group in buckets.items():
+        watched = [(r.get("metrics") or {}).get("averageViewPercentage") or 0
+                   for r in group]
+        views = [(r.get("metrics") or {}).get("views") or 0 for r in group]
+        subs = [(r.get("metrics") or {}).get("subscribersGained") or 0
+                for r in group]
+        out.append({
+            "variant": name,
+            "videos": len(group),
+            "views": sum(views),
+            "views_each": round(sum(views) / len(group), 1),
+            "watched_pct": round(sum(watched) / len(group), 1),
+            "best_pct": round(max(watched), 1) if watched else 0,
+            "subscribers": sum(subs),
+        })
+    out.sort(key=lambda r: r["watched_pct"], reverse=True)
+    return out
+
+
+def verdict(groups: list[dict], floor: int = 5) -> str:
+    """What the experiment is entitled to conclude, which is usually
+    less than it looks like."""
+    if not groups:
+        return "nothing measured yet."
+    thin = [g["variant"] for g in groups if g["videos"] < floor]
+    best, *rest = groups
+    line = (f"best so far: {best['variant']} at {best['watched_pct']}% "
+            f"watched over {best['videos']} video(s)")
+    if thin:
+        line += (f"\n  TOO EARLY TO CALL: {', '.join(thin)} have fewer than "
+                 f"{floor} videos each. At a few views apiece a single "
+                 f"viewer moves the average, so do not pick a winner yet.")
+    elif rest and best["watched_pct"] - rest[0]["watched_pct"] < 10:
+        line += (f"\n  but {rest[0]['variant']} is within 10 points, which "
+                 f"is inside the noise at these view counts.")
+    return line
 
 
 def table(target: archive.Target | None = None) -> list[dict]:

@@ -68,6 +68,12 @@ on:
       script_order:
         description: "Which model writes it, in order (e.g. groq,gemini)"
         required: false
+      publish:
+        description: "yes = publish to YouTube; no = render and leave it in R2 to review"
+        required: false
+        default: "no"
+        type: choice
+        options: ["no", "yes"]
 
 jobs:
   make:
@@ -195,11 +201,15 @@ jobs:
                     "file offers nothing new. Add titles to "
                     "stories/QUEUE.md or the channel stops.")
               raise SystemExit(1)
+          # "- [money] What a 2% fee costs you": the tag says which
+          # content experiment this is and never reaches the viewer.
+          variant, title = queue.split_variant(title)
           eid = queue.episode_id_for(title)
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               out.write(f"title={title}\n")
               out.write(f"id={eid}\n")
-          print(f"making {eid}: {title}")
+              out.write(f"variant={variant}\n")
+          print(f"making {eid}: {title}" + (f" [{variant}]" if variant else ""))
           PY
 
       - name: Write it
@@ -207,11 +217,13 @@ jobs:
           ID: ${{ steps.pick.outputs.id }}
           TITLE: ${{ steps.pick.outputs.title }}
           WANTED_PROFILE: ${{ inputs.profile || 'storyboard_shorts' }}
+          VARIANT: ${{ steps.pick.outputs.variant }}
         run: |
           python run.py new --id "$ID" --title "$TITLE" \
             --profile "$WANTED_PROFILE" \
+            --variant "$VARIANT" \
             --recipe story --force
-          python run.py "$ID" --stage script --script-engine story --force
+          python run.py "$ID" --stage script --script-engine brief --force
           python run.py "$ID" --stage scrub
           head -40 "episodes/$ID/script.md"
 
@@ -257,7 +269,18 @@ jobs:
       - name: Publish it
         # `env`, not `vars`: a step `if` cannot see `secrets`, and the
         # job env above accepts the setting from either place.
-        if: env.AUTO_APPROVE_GATE_2 == 'true' || env.AUTO_APPROVE_GATE_2 == '1'
+        #
+        # A run started by hand defaults to NOT publishing, because a run
+        # started by hand is usually someone checking something. The
+        # video is still rendered and still backed up -- the "Back it
+        # up" step below is `if: always()` -- so it waits in the bucket
+        # to be watched and published deliberately. A scheduled run is
+        # unchanged: the gate variable decides, as it always has.
+        if: |
+          (github.event_name == 'workflow_dispatch' && inputs.publish == 'yes')
+          || (github.event_name != 'workflow_dispatch'
+              && (env.AUTO_APPROVE_GATE_2 == 'true'
+                  || env.AUTO_APPROVE_GATE_2 == '1'))
         env:
           ID: ${{ steps.pick.outputs.id }}
         run: |

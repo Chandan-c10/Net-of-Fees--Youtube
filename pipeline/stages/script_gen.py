@@ -28,7 +28,8 @@ from ..script_format import (
 )
 from .export import load_snapshot
 
-ENGINES = ("file", "story", "template", "gemini", "groq", "ollama")
+ENGINES = ("file", "story", "brief", "template", "gemini", "groq",
+           "ollama")
 
 # One deterministic template per recipe. Registered at the bottom of this
 # module, once every builder is defined.
@@ -49,6 +50,9 @@ def run(ep: Episode, m: Manifest, engine: str = "template", profile=None) -> Non
             return _from_file(ep)
         if engine == "story":
             return _from_story(m, profile, record=written,
+                               correction=correction)
+        if engine == "brief":
+            return _from_brief(m, profile, record=written,
                                correction=correction)
         if engine == "template":
             builder = TEMPLATES.get(data.get("recipe", ""))
@@ -648,6 +652,119 @@ def story_prompt(m: Manifest, profile=None) -> str:
             "-- tell it in your own plain words.\n")
 
 
+def craft_rules() -> str:
+    """The parts of the contract that are true of any video here.
+
+    SHAPE onwards -- how long, how many pictures, when to hold one, the
+    exact output format -- was tuned over five rounds and measured
+    against the figures. None of it is about fables, so a new kind of
+    video inherits it instead of growing a second, drifting copy.
+    """
+    return STORY_CONTRACT[STORY_CONTRACT.index("SHAPE"):]
+
+
+# The experiment, 2026-12-16. Six weeks of retold fables measured 337
+# views, no subscribers and no suggested-video traffic, and nobody could
+# say whether the fault was the stories, the format or the channel --
+# because every video was the same kind, so there was nothing to compare
+# against. These are the kinds under test. The manifest records which,
+# and `run.py analytics --by-variant` groups the figures by it.
+#
+# "fable" is the control, and is deliberately unchanged. Without it, a
+# new variant doing badly is indistinguishable from a channel that is
+# being shown to nobody whatever it posts.
+BRIEFS: dict[str, str] = {
+    "fable": "",          # the control: STORY_CONTRACT unchanged
+    "money": """
+WHAT THIS VIDEO IS
+
+One piece of money arithmetic, worked out on screen, that the viewer can
+check. Not advice, not secrets, not motivation: a number and where it
+comes from.
+
+- Open on the number that surprises. "Two per cent sounds like nothing.
+  Over thirty years it takes a third of your money."
+- Show the working. Starting amount, rate, years, result. Say the
+  figures out loud; they are the content.
+- Use round, checkable numbers a viewer can repeat: 5,000 a month,
+  12 per cent, 20 years. Never invent a statistic, a study or a source.
+  If a claim needs a citation to stand up, leave it out and keep the
+  arithmetic.
+- No recommendations. Describe what the maths does, never what the
+  viewer should buy, sell or hold.
+- End on the one sentence worth remembering, stated as a fact about the
+  arithmetic rather than as a lesson about life.
+""",
+    "secrets": """
+WHAT THIS VIDEO IS
+
+A numbered list of specific, concrete practices -- the kind the title
+promises. Earn the number: five real things beat seven padded ones.
+
+- Open mid-example, not with "here are seven secrets". Start inside the
+  first one, hard, and let the shape of the list arrive after.
+- Each item names a practice precisely enough to do tomorrow morning.
+  "Keep a paper notebook of every rupee for one month" is an item;
+  "be disciplined about money" is not.
+- Give each item one concrete example and nothing else. No preamble, no
+  summary of what you are about to say.
+- Never invent research, statistics, studies, or a tradition that does
+  not exist. If an item needs a fake source to sound true, cut it.
+- End on the item that costs nothing and changes the most.
+""",
+    "life": """
+WHAT THIS VIDEO IS
+
+One short story about ordinary people, invented here. No talking
+animals, no folklore, no retelling: a situation a listener recognises
+from their own life.
+
+- Open in the middle of the moment it turns -- the sentence said, the
+  envelope opened, the door that did not get answered.
+- Two or three people, named plainly. Give each one thing they want and
+  one thing they will not say.
+- The turn comes from a decision somebody makes, not from luck or
+  coincidence. A story that turns on chance teaches nothing.
+- Ordinary stakes, held seriously: rent, a brother, a job, a promise.
+  No crime, no violence, nothing a viewer would not want a child to
+  overhear.
+- End on what it cost, not on what it proves. Let the listener draw the
+  lesson; do not hand it to them.
+""",
+}
+
+
+def brief_prompt(m: Manifest, profile=None) -> str:
+    """The contract for whichever kind of video this episode is."""
+    variant = (m.variant or "fable").strip().lower()
+    if variant not in BRIEFS:
+        raise ConfigError(
+            f"unknown content variant {variant!r}; expected one of "
+            f"{', '.join(sorted(BRIEFS))}. Tag the queue line like "
+            f"\"- [money] What a 2% fee actually costs\"."
+        )
+    if not (m.title or "").strip():
+        raise ConfigError(
+            "every variant writes to a title, and this episode has none."
+        )
+    if variant == "fable":
+        return story_prompt(m, profile)
+    return (f"You are writing a short narrated video. The viewer sees an\n"
+            f"illustration for every line, so the words carry the content\n"
+            f"and never describe the scenery.\n"
+            f"{BRIEFS[variant]}\n"
+            f"{craft_rules()}\n\n"
+            f"Write the video called: {m.title}\n"
+            f"The title is a promise. Keep it exactly, and do not promise\n"
+            f"anything in the opening that the body does not deliver.\n")
+
+
+def _from_brief(m: Manifest, profile, record: dict | None = None,
+                correction: str = "") -> str:
+    """Whichever kind of video this episode is, written to order."""
+    return _ask_in_order(brief_prompt(m, profile) + correction, m, record)
+
+
 def _from_story(m: Manifest, profile, record: dict | None = None,
                 correction: str = "") -> str:
     """A fable, written to order by whichever model is configured.
@@ -662,7 +779,18 @@ def _from_story(m: Manifest, profile, record: dict | None = None,
             "the story engine writes a story by name, and this episode "
             "has no title. Create it with --title \"The Thirsty Crow\"."
         )
-    prompt = story_prompt(m, profile) + correction
+    return _ask_in_order(story_prompt(m, profile) + correction, m, record)
+
+
+def _ask_in_order(prompt: str, m: Manifest,
+                  record: dict | None = None) -> str:
+    """Ask the configured models in order until one answers.
+
+    Extracted so every brief shares it. It was inside the fable engine,
+    and a second engine would have meant a second copy of the fallback
+    logic -- which is the kind of duplication that lets one of them
+    quietly stop working.
+    """
     log = get(m.id, "script")
     # Gemini first, because its prose is the register this channel was
     # tuned to over four rounds of rewriting. Groq second, because
