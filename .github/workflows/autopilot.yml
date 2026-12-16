@@ -81,6 +81,16 @@ jobs:
     timeout-minutes: 120
     env:
       VOICE_ENGINE: kokoro
+      # One take across the whole script reads it at one speed with one
+      # contour -- "like reading a book", which is what it was called
+      # after watching VoEBl9pH7zM. continuous.narrate joins every line
+      # into a single string and renders it in one go, so delivery.plan
+      # never runs and the emphasis, landing and connective speeds it
+      # computes are never applied to anything. Per-scene narration does
+      # run them, and the expressive path varies speed beat by beat
+      # within a scene as well.
+      VOICE_TAKE: per_scene
+      VOICE_EXPRESSIVE: "1"
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || vars.GEMINI_API_KEY }}
       GEMINI_MODEL: ${{ vars.GEMINI_MODEL || secrets.GEMINI_MODEL }}
       GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL || secrets.GEMINI_FALLBACK_MODEL }}

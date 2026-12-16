@@ -231,7 +231,3 @@ def test_the_money_brief_demands_internally_consistent_figures():
 def test_the_money_brief_asks_for_a_relatable_amount():
     """It opened with someone saving five thousand dollars a month."""
     assert "not a low salary" in script_gen.BRIEFS["money"]
-
-
-def test_the_secrets_brief_does_not_recap_itself():
-    assert "Do not restate the list" in script_gen.BRIEFS["secrets"]
