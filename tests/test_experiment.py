@@ -231,3 +231,26 @@ def test_the_money_brief_demands_internally_consistent_figures():
 def test_the_money_brief_asks_for_a_relatable_amount():
     """It opened with someone saving five thousand dollars a month."""
     assert "not a low salary" in script_gen.BRIEFS["money"]
+
+
+def test_a_tagged_title_is_marked_made_when_it_publishes(tmp_path,
+                                                         monkeypatch):
+    """_key keeps every word, so "[money] What a 2% Fee" and the
+    published "What a 2% Fee" are different keys. Keyed with the tag,
+    nothing is ever marked made and the autopilot picks the same story
+    on every run, republishing it while the queue waits."""
+    import json
+
+    q = tmp_path / "QUEUE.md"
+    q.write_text("- [money] What a 2% Fee Takes\n- [life] The Envelope\n",
+                 encoding="utf-8")
+    eps = tmp_path / "episodes"
+    (eps / "e1").mkdir(parents=True)
+    (eps / "e1" / "manifest.json").write_text(json.dumps({
+        "title": "What a 2% Fee Takes | Money",
+        "platform_posts": [{"status": "posted", "external_id": "abc"}],
+    }), encoding="utf-8")
+
+    left = queue.remaining(q, eps)
+    assert left == ["- [life] The Envelope".removeprefix("- ")], left
+    assert queue.next_title(q, eps) == "[life] The Envelope"

@@ -127,9 +127,17 @@ def made(episodes_dir: Path | None = None) -> set[str]:
 
 def remaining(path: Path | None = None,
               episodes_dir: Path | None = None) -> list[str]:
-    """Titles not yet made, in order."""
+    """Titles not yet made, in order.
+
+    Keyed on the title WITHOUT its experiment tag. The published
+    episode is called "What a 2% Fee Takes From 20 Years of Saving";
+    the queue line is "[money] What a 2% Fee Takes...". Keyed with the
+    tag, the two never match, nothing is ever marked made, and the
+    autopilot picks the same story every single run -- publishing it
+    again and again while the rest of the queue waits.
+    """
     done = made(episodes_dir)
-    return [t for t in titles(path) if _key(t) not in done]
+    return [t for t in titles(path) if _key(plain(t)) not in done]
 
 
 def next_title(path: Path | None = None,
@@ -200,7 +208,7 @@ def refill(path: Path | None = None, episodes_dir: Path | None = None,
     that lost someone's note.
     """
     path = path or QUEUE_FILE
-    already = {_key(t) for t in titles(path)} | made(episodes_dir)
+    already = {_key(plain(t)) for t in titles(path)} | made(episodes_dir)
     fresh = [t for t, _src, _score in proposed() if _key(t) not in already]
     if not fresh:
         if log:
