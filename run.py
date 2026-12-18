@@ -20,6 +20,7 @@ There is deliberately no flag that skips a gate.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import os
 import re
@@ -477,6 +478,14 @@ def build_parser() -> argparse.ArgumentParser:
     pr.add_argument("-v", "--verbose", action="store_true")
     pr.set_defaults(func=cmd_prune)
 
+    tl = sub.add_parser("translate",
+                        help="the same episode in another language")
+    tl.add_argument("id")
+    tl.add_argument("--to", default="hi", help="language code, e.g. hi")
+    tl.add_argument("--force", action="store_true",
+                    help="redo it even though the sibling exists")
+    tl.set_defaults(func=cmd_translate)
+
     cn = sub.add_parser("connect", help="authorise a YouTube channel")
     cn.add_argument("--channel", help="for a second channel")
     cn.add_argument("--force", action="store_true",
@@ -667,6 +676,72 @@ def _already_connecting() -> int | None:
     except OSError:
         return None
     return pid
+
+
+def cmd_translate(args) -> int:
+    """Make the same episode in another language, reusing its pictures.
+
+    The pictures are the expensive part -- the free allowance is counted
+    in pictures -- and a second language needs none of them. So the
+    sibling episode gets the originals copied into its sources
+    directory, where the images stage finds them already there and draws
+    nothing.
+    """
+    import shutil
+
+    from pipeline import translate as tr
+
+    logging_setup.configure(None, args.verbose)
+    lang = tr.language(args.to)
+
+    source = _episode(args.id)
+    if not source.manifest_path.exists():
+        print(f"no episode {args.id}", file=sys.stderr)
+        return 1
+    m = source.load_manifest()
+    if not m.scenes:
+        print(f"{args.id} has no scenes to translate", file=sys.stderr)
+        return 1
+
+    target_id = f"{m.id}{lang.suffix}"
+    target = _episode(target_id)
+    if target.manifest_path.exists() and not args.force:
+        print(f"\n  {target_id} already exists. Use --force to redo it.\n")
+        return 0
+    target.ensure_dirs()
+
+    log = logging_setup.get(target_id, "translate")
+    lines = tr.translate([s.text for s in m.scenes], lang.code, log=log)
+
+    done = Manifest.new(
+        target_id,
+        recipe=m.recipe,
+        profile=m.profile,
+        voice=lang.voice,
+        title=m.title,
+        variant=m.variant,
+    )
+    done.scenes = []
+    for scene, text in zip(m.scenes, lines, strict=True):
+        twin = copy.deepcopy(scene)
+        twin.text = text
+        twin.voice = lang.voice
+        twin.duration_sec = None        # it is a different length when spoken
+        done.scenes.append(twin)
+
+    copied = 0
+    src_dir, dst_dir = source.dir / "sources", target.dir / "sources"
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    for picture in sorted(src_dir.glob("scene_*.png")) if src_dir.exists() else []:
+        shutil.copy2(picture, dst_dir / picture.name)
+        copied += 1
+
+    target.save_manifest(done)
+    log.info(f"{len(lines)} lines in {lang.name}, {copied} picture(s) reused")
+    print(f"\n  {target_id}: {len(lines)} lines in {lang.name}, "
+          f"{copied} picture(s) reused, voice {lang.voice}")
+    print(f"  Next:  python run.py {target_id} --from voice\n")
+    return 0
 
 
 def cmd_connect(args) -> int:
