@@ -8,7 +8,14 @@
 # and would be a licence violation on a monetised channel.
 # Architecture doc, section 17, question 2.
 
-torch>=2.2,<3            # MPS on Apple Silicon, CUDA on Windows with NVIDIA
+# Upper bound lowered 2026-12-18. torch removed the public
+# torch.jit.script (it is _script now), and curated_transformers --
+# pulled in under spacy, not by kokoro directly -- decorates with
+# @torch.jit.script at import time. Every scheduled run died in
+# Render it with AttributeError and nothing published. 2.15 is the
+# version that renders here. Raise it only with a real render to
+# prove it, not because the resolver offers a newer one.
+torch>=2.2,<2.16         # MPS on Apple Silicon, CUDA on Windows with NVIDIA
 soundfile>=0.12,<1
 
 # Interim stock voices -- Apache 2.0, commercial use permitted, and not a

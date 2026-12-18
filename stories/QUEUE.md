@@ -121,26 +121,32 @@ Running out of titles is the one way the channel stops.
 - [life] The Loan My Brother Never Mentioned
 - [fable] The Tortoise and the Geese
 - [money] $500 a Month for 20 Years: The Real Number
-- [secrets] 6 Things Quietly Wealthy People Never Buy
-- [life] The Promotion Nobody Wanted to Explain
-- [fable] The Crow and the Pitcher
-- [money] The Cost of Starting Five Years Late
-- [secrets] 5 Money Rules You Can Start on Monday
-- [life] The Envelope Under the Rice Tin
-- [fable] The Mouse and the Lion
-- [money] Why 12% Is Not 12% After Inflation
-- [secrets] 7 Small Habits That Decide Who Retires Early
-- [life] The Neighbour Who Kept Count
-- [fable] The Bear and the Two Travelers
-- [money] Two Savers, One Difference, Ten Years
-- [secrets] 5 Things People Regret Buying at Thirty
-- [life] The Day the Shop Stayed Shut
-- [fable] The Wolf in Sheep's Clothing
-- [money] Compounding in Year 1 Against Year 20
-- [secrets] 6 Ways People Waste Money Without Noticing
-- [life] The Friend Who Paid for Everything
-- [fable] The Elephant and the Mice
-- [money] The Arithmetic Behind Paying Yourself First
-- [secrets] 5 Habits of People Who Never Run Out of Money
-- [life] The Job She Never Told Her Father About
-- [fable] The Goat and the Snake
+# [secrets] 6 Things Quietly Wealthy People Never Buy
+# [life] The Promotion Nobody Wanted to Explain
+# [fable] The Crow and the Pitcher
+# [money] The Cost of Starting Five Years Late
+# [secrets] 5 Money Rules You Can Start on Monday
+# [life] The Envelope Under the Rice Tin
+# [fable] The Mouse and the Lion
+# [money] Why 12% Is Not 12% After Inflation
+# [secrets] 7 Small Habits That Decide Who Retires Early
+# [life] The Neighbour Who Kept Count
+# [fable] The Bear and the Two Travelers
+# [money] Two Savers, One Difference, Ten Years
+# [secrets] 5 Things People Regret Buying at Thirty
+# [life] The Day the Shop Stayed Shut
+# [fable] The Wolf in Sheep's Clothing
+# [money] Compounding in Year 1 Against Year 20
+# [secrets] 6 Ways People Waste Money Without Noticing
+# [life] The Friend Who Paid for Everything
+# [fable] The Elephant and the Mice
+# [money] The Arithmetic Behind Paying Yourself First
+# [secrets] 5 Habits of People Who Never Run Out of Money
+# [life] The Job She Never Told Her Father About
+# [fable] The Goat and the Snake
+
+# 2026-12-18: trimmed to five live titles on the owner's
+# instruction. A long queue is a commitment made with today's
+# information; the channel is moving to following what is
+# actually trending, so the queue stays short and gets refilled
+# from the trend report rather than planned a fortnight out.

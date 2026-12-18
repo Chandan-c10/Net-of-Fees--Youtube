@@ -158,11 +158,24 @@ def test_nothing_measured_says_so():
 # ---- the queue actually holds the experiment ------------------------
 
 
-def test_the_queue_holds_four_kinds_in_equal_numbers():
+def test_the_queue_is_short_and_still_mixed():
+    """It held seven of each kind until 2026-12-18, when the owner cut
+    it to five titles total: a long queue is a commitment made with
+    today's information, and the channel is moving to following what is
+    actually trending rather than planning a fortnight ahead.
+
+    Short, but not all one kind -- a queue of five money videos would
+    stop the comparison the experiment exists for."""
     import collections
-    counts = collections.Counter(queue.variant_of(t) for t in queue.titles())
-    for kind in ("money", "secrets", "life", "fable"):
-        assert counts[kind] >= 5, f"{kind} has too few to measure: {counts}"
+
+    titles = queue.titles()
+    assert titles, "the queue is empty; the channel stops"
+    assert len(titles) <= 8, (
+        f"{len(titles)} titles queued; the point of a short queue is that "
+        f"each refill can answer what is trending now"
+    )
+    kinds = collections.Counter(queue.variant_of(t) for t in titles)
+    assert len(kinds) >= 2, f"only one kind queued: {dict(kinds)}"
 
 
 def test_the_kinds_are_interleaved_not_blocked():
@@ -254,3 +267,28 @@ def test_a_tagged_title_is_marked_made_when_it_publishes(tmp_path,
     left = queue.remaining(q, eps)
     assert left == ["- [life] The Envelope".removeprefix("- ")], left
     assert queue.next_title(q, eps) == "[life] The Envelope"
+
+
+def test_torch_is_pinned_below_the_release_that_broke_rendering():
+    """2026-12-18: torch removed the public torch.jit.script, and
+    curated_transformers -- a spacy dependency, not a kokoro one --
+    decorates with it at import time. Every scheduled run died in the
+    render step and nothing published. The bound was torch<3, so the
+    resolver took the new one the day it appeared."""
+    from pathlib import Path
+
+    reqs = Path("requirements-voice.txt").read_text(encoding="utf-8")
+    assert "torch>=2.2,<2.16" in reqs, (
+        "torch is unpinned above 2.15 again; that is what broke rendering"
+    )
+
+
+def test_the_voice_stack_imports_and_can_still_script():
+    """The actual symptom, asserted directly rather than by version
+    number: if this attribute goes missing again, rendering is broken
+    whatever the pin says."""
+    torch = pytest.importorskip("torch")
+    assert hasattr(torch.jit, "script"), (
+        "torch.jit.script is gone; curated_transformers will fail at import "
+        "and the render step will die"
+    )
