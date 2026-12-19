@@ -1,6 +1,6 @@
 # Story candidates
 
-Proposed 2026-12-18 06:01 UTC. Nothing here is queued.
+Proposed 2026-12-19 05:50 UTC. Nothing here is queued.
 
 Move a line you want into `stories/QUEUE.md`, as a `- Title`
 list item. That is the only way a story gets made, and it is
@@ -13,15 +13,14 @@ the mass-produced output YouTube's policy names.
 
 ## Candidates
 
-- The Fox and the Grapes — Aesop, scored 88. Curiosity about unattainable fruit, bright vineyard visuals, and a timeless “sour grapes” moral match the channel’s popular trick‑ster theme.
-- The Boy Who Cried Wolf — Aesop, scored 85. High‑tension deception hook, simple shepherd‑and‑wolf scenes, and a cautionary lesson echo the “debt nobody mentioned” moral style.
-- The Ant and the Dove — Aesop, scored 82. Tiny ant vs. graceful dove offers vivid contrast, a quick‑help‑reciprocate plot, and fresh moral content not yet covered.
-- The Farmer and the Stork — Aesop, scored 80. Mistaken‑identity curiosity, easy farm‑yard animation, and a fresh take on justice diversify the story pool.
-- The Fox and the Crow — Aesop, scored 78. Clever fox flattery gag provides strong visual comedy and fits the channel’s love of animal‑wit fables.
-- The Dog and His Reflection — Aesop, scored 77. Greedy‑reflection twist is instantly visual (water, shiny objects) and parallels the “lost‑money” theme while staying novel.
-- The Wolf and the Crane — Aesop, scored 75. Injured wolf‑crane rescue scene is striking, teaches gratitude, and adds a new animal pair to the lineup.
-- The Fox and the Goat — Aesop, scored 73. Unexpected escape plan gives high curiosity, colorful barnyard visuals, and expands the trickster repertoire.
-- The Hare and the Lion — Jataka, scored 73. Jungle chase between swift hare and powerful lion offers dynamic motion graphics and a fresh moral about cleverness over strength.
-- The Monkey and the Snake — Jataka, scored 71. Jungle rivalry with vivid reptile‑primate action, high visual appeal, and a moral on deceit not yet shown.
-- The Brahmin and the Goat — Panchatantra, scored 70. Rural market setting creates rich scenery, the goat’s mischief drives curiosity, and the story is untouched on the channel.
-- The Cat and the Mice — Aesop, scored 66. Classic predator‑prey chase is easy to animate, offers clear moral, and fills a gap in the channel’s current catalogue.
+- The King Who Became a Donkey — Jataka, scored 86. A regal‑to‑animal transformation promises high curiosity and eye‑catching animation while delivering humility’s moral.
+- The Foolish Lion and the Clever Fox — Panchatantra, scored 85. A pride‑vs‑wit showdown that leverages a lion’s popularity while delivering fresh dialogue and striking fox‑lingerie visuals.
+- The Stag and the Boar — Jataka, scored 84. A lesser‑known forest conflict that invites dynamic chase scenes and introduces viewers to new moral lessons.
+- The Monkey and the Turtle — Jataka, scored 82. A cross‑species friendship story that blends humor and lesson, allowing bright, contrasting character designs.
+- The Goat and the Lion — Panchatantra, scored 82. A clever underdog (undergoat) outwits a predator, mirroring the clever‑animal appeal of “Lion and the Bull” with fresh character dynamics.
+- The Wolf in Sheep’s Clothing — Aesop, scored 81. Deception drama with a striking visual twist—wolf‑in‑sheep disguise—that resonates with audiences who love surprise twists.
+- The Brahmin and the Mice — Panchatantra, scored 80. Shows how kindness to tiny creatures can yield big rewards, offering cute visual moments and a moral echoing “The Golden Goose.”
+- The Greedy Monkey — Hitopadesha, scored 79. A mischievous primate’s over‑indulgence provides comic potential and aligns with the channel’s successful animal‑centric themes.
+- The Tortoise and the Hare — Aesop, scored 78. A timeless race with clear visual cues and a familiar moral, yet still fresh enough for a short‑form retelling.
+- The Mouse and the Farmer — Aesop, scored 77. A tiny hero helping a human offers endearing visuals and a fresh perspective on kindness, complementing existing moral stories.
+- The Dog and the Shadow — Aesop, scored 76. A simple greed fable that translates well into playful animation of reflections and offers a moral akin to “The Debt Nobody Mentioned.”
