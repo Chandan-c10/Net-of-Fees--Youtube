@@ -125,7 +125,8 @@ def _titles(data: dict, m: Manifest, profile=None) -> list[TitleCandidate]:
                 f"figures ({sorted(data)}) and the episode has no title "
                 "of its own. Set a title, or re-run the export stage."
             )
-        suffix = getattr(profile, "TITLE_SUFFIX", "") if profile else ""
+        suffix = (for_variant(m).get("suffix")
+                  or (getattr(profile, "TITLE_SUFFIX", "") if profile else ""))
         if suffix and len(title) + len(suffix) + 3 <= 100:
             # "The Monkey and the Crocodile" competes with every other
             # telling of it. The suffix is what somebody actually types
@@ -180,7 +181,7 @@ def _story_description(m: Manifest, profile, credits: list[str] | None,
     if credits:
         parts += [*credits, ""]
     parts += [profile.style.DISCLAIMER, ""]
-    parts.append(" ".join(hashtags({}, profile)))
+    parts.append(" ".join(hashtags({}, profile, own=for_variant(m))))
     return "\n".join(parts)
 
 
@@ -232,11 +233,48 @@ def _description(data: dict, m: Manifest, profile, hook: str,
         parts += [*credits, ""]
 
     parts += [profile.style.DISCLAIMER, ""]
-    parts.append(" ".join(hashtags(data, profile)))
+    parts.append(" ".join(hashtags(data, profile,
+                                   own=for_variant(m))))
     return "\n".join(parts)
 
 
-def hashtags(data: dict, profile, limit: int = 12) -> list[str]:
+# The profile describes a children's fable channel, and its title
+# suffix and hashtags were appended to every video whatever it was. So
+# a story about a brother's unmentioned loan published as "| An Ancient
+# Fable | Panchatantra Moral Story", and videos about fee drag went out
+# tagged #animalstories and #storiesforkids. YouTube believes the tags:
+# it showed those videos to people who came for children's fables, who
+# did not want them.
+BY_VARIANT: dict[str, dict] = {
+    "money": {
+        "suffix": "Money Basics | Personal Finance",
+        "tags": ("#personalfinance", "#moneytips", "#investing",
+                 "#savingmoney", "#compounding", "#financialfreedom",
+                 "#moneymanagement", "#financetips"),
+    },
+    "secrets": {
+        "suffix": "Money Habits That Work | Personal Finance",
+        "tags": ("#moneyhabits", "#personalfinance", "#moneytips",
+                 "#wealthbuilding", "#savingmoney", "#financialfreedom",
+                 "#moneymindset", "#financetips"),
+    },
+    "life": {
+        "suffix": "A Short Story",
+        "tags": ("#shortstories", "#storytime", "#reallifestories",
+                 "#lifelessons", "#emotional", "#familystory"),
+    },
+}
+
+
+def for_variant(m) -> dict:
+    """The title suffix and tags for this kind of video, if it has its
+    own. A fable, and anything untagged, keeps the profile's."""
+    return BY_VARIANT.get((getattr(m, "variant", "") or "").strip().lower(),
+                          {})
+
+
+def hashtags(data: dict, profile, limit: int = 12,
+             own: dict | None = None) -> list[str]:
     """Profile tags plus any the data earns. Order matters on Instagram.
 
     A recipe's tags describe its subject, and only lead when the profile
@@ -246,7 +284,8 @@ def hashtags(data: dict, profile, limit: int = 12) -> list[str]:
     apart -- without it, a folklore story about a monkey went out tagged
     #postmortem and #debugging because its recipe was incident_log.
     """
-    tags = list(getattr(profile, "HASHTAGS", ()))
+    own = own or {}
+    tags = list(own.get("tags") or getattr(profile, "HASHTAGS", ()))
     binds = getattr(profile.visuals, "binds_data_keys", lambda: True)()
     recipe = data.get("recipe") if binds else None
     if recipe == "incident_log":

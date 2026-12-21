@@ -292,3 +292,64 @@ def test_the_voice_stack_imports_and_can_still_script():
         "torch.jit.script is gone; curated_transformers will fail at import "
         "and the render step will die"
     )
+
+
+# ---- a video is labelled as what it is ------------------------------
+#
+# "The Loan My Brother Never Mentioned | An Ancient Fable | Panchatantra
+# Moral Story" was published on 2026-12-19. A story about a family loan,
+# announced as an ancient fable, carrying #animalstories and
+# #storiesforkids. YouTube believes the tags and showed it to people who
+# came for children's fables.
+
+
+def test_a_money_video_is_not_labelled_an_ancient_fable():
+    from pipeline.manifest import Manifest
+    from pipeline.stages import metadata
+
+    m = Manifest.new("e", title="What a 2% Fee Takes", variant="money",
+                     profile="storyboard_shorts", voice="v")
+    own = metadata.for_variant(m)
+    assert "Panchatantra" not in own["suffix"]
+    assert "Fable" not in own["suffix"]
+    assert any("finance" in t for t in own["tags"])
+    for wrong in ("#fables", "#folktales", "#animalstories",
+                  "#storiesforkids"):
+        assert wrong not in own["tags"]
+
+
+def test_a_life_story_is_not_labelled_a_fable():
+    from pipeline.manifest import Manifest
+    from pipeline.stages import metadata
+
+    m = Manifest.new("e", title="The Loan My Brother Never Mentioned",
+                     variant="life", profile="storyboard_shorts", voice="v")
+    own = metadata.for_variant(m)
+    assert "Fable" not in own["suffix"] and "Panchatantra" not in own["suffix"]
+    assert "#animalstories" not in own["tags"]
+
+
+def test_a_fable_keeps_the_channel_s_own_labels():
+    """The profile is right for the thing it was written for."""
+    from pipeline.manifest import Manifest
+    from pipeline.stages import metadata
+
+    for variant in ("fable", ""):
+        m = Manifest.new("e", title="The Blue Jackal", variant=variant,
+                         profile="storyboard_shorts", voice="v")
+        assert metadata.for_variant(m) == {}
+
+
+def test_the_tags_actually_change_in_the_description():
+    """for_variant alone proves nothing; the description is what ships."""
+    import profiles
+    from pipeline.stages.metadata import for_variant, hashtags
+
+    profile = profiles.load("storyboard_shorts")
+    from pipeline.manifest import Manifest
+
+    money = Manifest.new("e", title="T", variant="money",
+                         profile="storyboard_shorts", voice="v")
+    tags = hashtags({}, profile, own=for_variant(money))
+    assert "#personalfinance" in tags
+    assert "#fables" not in tags
