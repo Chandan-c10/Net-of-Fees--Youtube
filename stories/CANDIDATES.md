@@ -1,6 +1,6 @@
 # Story candidates
 
-Proposed 2026-12-21 06:36 UTC. Nothing here is queued.
+Proposed 2026-12-22 07:10 UTC. Nothing here is queued.
 
 Move a line you want into `stories/QUEUE.md`, as a `- Title`
 list item. That is the only way a story gets made, and it is
@@ -13,15 +13,15 @@ the mass-produced output YouTube's policy names.
 
 ## Candidates
 
-- The Clever Rabbit and the Lion — Panchatantra, scored 88. A clever underdog outwits a predator, offering dynamic chase visuals, close to the successful Lion‑and‑Bull story, and is entirely new for the audience.
-- The Hare and the Tortoise — Aesop, scored 86. The race between speed and steadiness is inherently curious, easy to animate step‑by‑step, mirrors the channel’s popular moral narratives, and remains unused.
-- The Mouse and the Lion — Aesop, scored 85. Reversal of power sparks curiosity, vivid animal animation, moral about kindness mirrors popular fables, and it’s a fresh addition.
-- The Goose That Laid the Golden Eggs — Aesop, scored 84. The promise of endless wealth draws curiosity, golden‑egg visuals are striking, it dovetails with the channel’s financial‑moral stories, and it hasn’t been covered.
-- The Tiger, the Brahmin and the Jackal — Panchatantra, scored 82. Three characters create tension and visual variety, the greed‑vs‑wit theme resonates with past hits, and the tale is fresh for the channel.
-- The Elephant and the Mouse — Aesop, scored 81. The contrast of size creates visual drama, the unlikely friendship intrigues, it aligns with animal‑fable successes, and it’s a fresh story.
-- The Fox and the Grapes — Aesop, scored 80. The “sour grapes” twist is universally curious, colorful vineyard scenes are picture‑friendly, it aligns with classic moral tales, and it remains untapped on the channel.
-- The Miser and the Gold — Jataka, scored 79. Hoarding behavior intrigues viewers, glittering treasure scenes are visually appealing, the generosity moral fits the channel’s ethos, and it’s a new source.
-- The Farmer and the Stork — Aesop, scored 78. Mistaken identity intrigues viewers, farm‑yard visuals are easy to render, the lesson on honesty fits the channel’s moral theme, and it hasn’t been done yet.
-- The Dog and the Shadow — Aesop, scored 77. Illusion versus reality sparks curiosity, water‑reflection visuals are simple yet effective, the cautionary lesson mirrors finance‑focused fables, and it’s untapped.
-- The Brahmin and the Goat — Panchatantra, scored 76. A trade‑error plot piques interest, simple rural visuals are easy to animate, the honesty lesson echoes existing morals, and it’s not yet featured.
-- The Wise Farmer and the Foolish Son — Jataka, scored 74. Rural settings offer fresh scenery, the generational wisdom plot is curious, moral about prudence matches channel tone, and it’s not yet produced.
+- The Lion and the Mouse — Aesop, scored 92. Tiny mouse saves a mighty lion, offering high curiosity, vivid contrast, and a familiar animal moral that matches past hits.
+- The Farmer and the Stork — Aesop, scored 88. A trapped stork begs for mercy, delivering a visual of a bird in a net and a clear lesson on gratitude, a fresh scenario for the channel.
+- The Mouse and the Snake — Panchatantra, scored 85. A clever mouse outwits a deadly snake, providing suspenseful chase scenes and a classic wit‑over‑strength moral similar to popular stories.
+- The Jackal and the Elephant — Hitopadesha, scored 84. The tiny jackal tricks a massive elephant, creating striking visual contrast and an underdog triumph that audiences love.
+- The Monkey King and the Turtle — Jataka, scored 83. A proud monkey meets a humble turtle on a river, offering colorful aquatic visuals and a lesson in humility.
+- The Wolf in Sheep’s Clothing — Aesop, scored 80. A wolf disguised as a sheep prowls the flock, delivering recognizable intrigue and a timeless warning about deceit.
+- The Fox and the Grapes — Aesop, scored 79. The fox declares sour grapes after failing to reach them, a simple yet curiosity‑driving tale that translates well into animation.
+- The Elephant and the Goat — Hitopadesha, scored 78. A gigantic elephant promises a tiny goat a ride, leading to comic visual mishaps and a moral about broken promises.
+- The Hare and the Lion — Panchatantra, scored 77. A quick‑witted hare outsmarts a roaring lion, providing dynamic chase scenes and a familiar animal‑power reversal.
+- The Merchant and the Monkey — Jataka, scored 76. In a bustling market a greedy merchant is foiled by a mischievous monkey, offering bright market visuals and a caution against avarice.
+- The Wolf and the Crane — Aesop, scored 75. An injured wolf asks a crane for help, creating a tense yet visual story of mutual aid and its limits.
+- The Dog and the Shadow — Aesop, scored 74. A dog drops his bone for a larger reflection, delivering visual humor and a clear moral about greed and illusion.
