@@ -1,6 +1,6 @@
 # Story candidates
 
-Proposed 2026-12-22 07:10 UTC. Nothing here is queued.
+Proposed 2026-12-23 06:44 UTC. Nothing here is queued.
 
 Move a line you want into `stories/QUEUE.md`, as a `- Title`
 list item. That is the only way a story gets made, and it is
@@ -13,15 +13,15 @@ the mass-produced output YouTube's policy names.
 
 ## Candidates
 
-- The Lion and the Mouse — Aesop, scored 92. Tiny mouse saves a mighty lion, offering high curiosity, vivid contrast, and a familiar animal moral that matches past hits.
-- The Farmer and the Stork — Aesop, scored 88. A trapped stork begs for mercy, delivering a visual of a bird in a net and a clear lesson on gratitude, a fresh scenario for the channel.
-- The Mouse and the Snake — Panchatantra, scored 85. A clever mouse outwits a deadly snake, providing suspenseful chase scenes and a classic wit‑over‑strength moral similar to popular stories.
-- The Jackal and the Elephant — Hitopadesha, scored 84. The tiny jackal tricks a massive elephant, creating striking visual contrast and an underdog triumph that audiences love.
-- The Monkey King and the Turtle — Jataka, scored 83. A proud monkey meets a humble turtle on a river, offering colorful aquatic visuals and a lesson in humility.
-- The Wolf in Sheep’s Clothing — Aesop, scored 80. A wolf disguised as a sheep prowls the flock, delivering recognizable intrigue and a timeless warning about deceit.
-- The Fox and the Grapes — Aesop, scored 79. The fox declares sour grapes after failing to reach them, a simple yet curiosity‑driving tale that translates well into animation.
-- The Elephant and the Goat — Hitopadesha, scored 78. A gigantic elephant promises a tiny goat a ride, leading to comic visual mishaps and a moral about broken promises.
-- The Hare and the Lion — Panchatantra, scored 77. A quick‑witted hare outsmarts a roaring lion, providing dynamic chase scenes and a familiar animal‑power reversal.
-- The Merchant and the Monkey — Jataka, scored 76. In a bustling market a greedy merchant is foiled by a mischievous monkey, offering bright market visuals and a caution against avarice.
-- The Wolf and the Crane — Aesop, scored 75. An injured wolf asks a crane for help, creating a tense yet visual story of mutual aid and its limits.
-- The Dog and the Shadow — Aesop, scored 74. A dog drops his bone for a larger reflection, delivering visual humor and a clear moral about greed and illusion.
+- The Monkey and the Dolphin — Jataka, scored 82. Exotic marine settings and a clever monkey’s kindness to a dolphin deliver fresh visuals and an uplifting moral of reciprocity.
+- The Mouse and the Lion — Panchatantra, scored 80. A tiny mouse saving a mighty lion offers high‑contrast animation potential and a surprising twist on mutual aid.
+- The Elephant and the Mice — Panchatantra, scored 79. Comedy springs from tiny mice rattling a massive elephant, showcasing how the small can influence the large.
+- The Farmer and the Viper — Aesop, scored 78. A vivid, dramatic rescue turned betrayal that visually underscores the danger of misplaced trust—perfect for cautionary‑finance parallels.
+- The Wolf in Sheep’s Clothing — Aesop, scored 78. A wolf disguised as a sheep offers striking disguise visuals and a cautionary tale about hidden danger, resonating with financial‑risk themes.
+- The Goat and the Bell — Panchatantra, scored 77. A noisy goat with a bell creates comedic visual chaos while teaching about needless vanity.
+- The Fox and the Goat — Aesop, scored 76. A goat stuck in a well and a scheming fox create a tense, humorous tableau about trickery and gullibility.
+- The Fox and the Crow — Aesop, scored 75. Bright visuals of a crow with cheese and a flattering fox make the lesson on pride instantly engaging and shareable.
+- The Dog and the Shadow — Aesop, scored 74. Simple yet striking imagery of a dog chasing its reflected meat drives home a greedy‑to‑loss moral that mirrors debt‑loss narratives.
+- The Wolf and the Crane — Aesop, scored 73. A wounded wolf pleading with a crane gives a dramatic rescue scene that highlights gratitude versus ingratitude.
+- The Ant and the Grasshopper — Aesop, scored 72. A timeless clash of work versus play that’s easy to dramatise and taps curiosity about planning for hard times.
+- The Stag at the Pool — Aesop, scored 71. A reflective pool provides a beautiful visual metaphor for self‑knowledge and vanity, appealing to curious viewers.
