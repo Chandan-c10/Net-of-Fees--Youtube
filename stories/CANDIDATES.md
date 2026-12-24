@@ -1,6 +1,6 @@
 # Story candidates
 
-Proposed 2026-12-23 06:44 UTC. Nothing here is queued.
+Proposed 2026-12-24 06:55 UTC. Nothing here is queued.
 
 Move a line you want into `stories/QUEUE.md`, as a `- Title`
 list item. That is the only way a story gets made, and it is
@@ -13,15 +13,15 @@ the mass-produced output YouTube's policy names.
 
 ## Candidates
 
-- The Monkey and the Dolphin — Jataka, scored 82. Exotic marine settings and a clever monkey’s kindness to a dolphin deliver fresh visuals and an uplifting moral of reciprocity.
-- The Mouse and the Lion — Panchatantra, scored 80. A tiny mouse saving a mighty lion offers high‑contrast animation potential and a surprising twist on mutual aid.
-- The Elephant and the Mice — Panchatantra, scored 79. Comedy springs from tiny mice rattling a massive elephant, showcasing how the small can influence the large.
-- The Farmer and the Viper — Aesop, scored 78. A vivid, dramatic rescue turned betrayal that visually underscores the danger of misplaced trust—perfect for cautionary‑finance parallels.
-- The Wolf in Sheep’s Clothing — Aesop, scored 78. A wolf disguised as a sheep offers striking disguise visuals and a cautionary tale about hidden danger, resonating with financial‑risk themes.
-- The Goat and the Bell — Panchatantra, scored 77. A noisy goat with a bell creates comedic visual chaos while teaching about needless vanity.
-- The Fox and the Goat — Aesop, scored 76. A goat stuck in a well and a scheming fox create a tense, humorous tableau about trickery and gullibility.
-- The Fox and the Crow — Aesop, scored 75. Bright visuals of a crow with cheese and a flattering fox make the lesson on pride instantly engaging and shareable.
-- The Dog and the Shadow — Aesop, scored 74. Simple yet striking imagery of a dog chasing its reflected meat drives home a greedy‑to‑loss moral that mirrors debt‑loss narratives.
-- The Wolf and the Crane — Aesop, scored 73. A wounded wolf pleading with a crane gives a dramatic rescue scene that highlights gratitude versus ingratitude.
-- The Ant and the Grasshopper — Aesop, scored 72. A timeless clash of work versus play that’s easy to dramatise and taps curiosity about planning for hard times.
-- The Stag at the Pool — Aesop, scored 71. A reflective pool provides a beautiful visual metaphor for self‑knowledge and vanity, appealing to curious viewers.
+- The Blind Men and the Elephant — Jataka, scored 92. The mystery of differing perceptions invites curiosity, while the massive elephant and five blind men create striking, teachable visuals.
+- The Boy Who Cried Wolf — Aesop, scored 90. The dramatic escalation of a liar’s lies keeps viewers hooked, and the shepherd‑wolf chase provides dynamic, easily animated scenes.
+- The Ant and the Grasshopper — Aesop, scored 88. Contrasting industrious ants with a carefree grasshopper offers clear visual contrast and a relatable lesson on planning, echoing the channel’s popular work‑ethic fables.
+- The Fox and the Grapes — Aesop, scored 85. A timeless tale of sour grapes that sparks curiosity about desire and can be vividly illustrated with colorful vines and a sly fox.
+- The Farmer and the Snake — Jataka, scored 84. A tale of unexpected gratitude versus betrayal, easy to dramatize with rural settings and clear moral stakes.
+- The Wolf in Sheep’s Clothing — Aesop, scored 83. Deception and disguise make for suspenseful storytelling, and the visual of a wolf among lambs fits well with cautionary themes.
+- The Mouse and the Frog — Panchatantra, scored 81. The unlikely partnership between a tiny mouse and a hopping frog provides cute visual contrast and a fresh moral about cooperation.
+- The Dog and the Shadow — Aesop, scored 80. A simple yet compelling story about greed and illusion, perfect for showing reflections in water and reinforcing financial‑themed morals.
+- The Two Cats and a Mouse — Hitopadesha, scored 79. Rival cats scheming over a mouse create humorous rivalry dynamics and fresh animal characters for the audience.
+- The Goat and the Lion — Panchatantra, scored 78. An unlikely friendship‑turned‑trickery between a goat and a lion delivers visual humor and a fresh animal pairing not yet covered on the channel.
+- The Monkey and the Mango Tree — Panchatantra, scored 77. A mischievous monkey’s greed for mangoes yields comedic moments and vivid tropical scenery, aligning with the channel’s animal‑centric morals.
+- The Stag and the Lion — Hitopadesha, scored 75. A clever stag outwits a hungry lion, offering suspenseful chase sequences and a fresh take on wit over strength.
