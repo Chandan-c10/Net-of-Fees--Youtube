@@ -1,6 +1,6 @@
 # Story candidates
 
-Proposed 2026-12-26 06:53 UTC. Nothing here is queued.
+Proposed 2026-12-27 06:44 UTC. Nothing here is queued.
 
 Move a line you want into `stories/QUEUE.md`, as a `- Title`
 list item. That is the only way a story gets made, and it is
@@ -13,14 +13,15 @@ the mass-produced output YouTube's policy names.
 
 ## Candidates
 
-- The Town Mouse and the Country Mouse — Aesop, scored 88. A relatable clash of urban vs rural comforts sparks curiosity and lets us contrast cozy city interiors with rustic fields in vivid scenes.
-- The Fox and the Stork — Aesop, scored 86. Reciprocal trickery offers clear visual gags (a long‑necked bird and a sly fox) while echoing the “what‑goes‑around” theme that viewers love.
-- The Farmer and the Snake — Aesop, scored 85. A suspenseful rescue‑betrayal story that visualizes a trembling garden scene and teaches gratitude, resonating with the channel’s moral‑driven hits.
-- The Wolf in Sheep’s Clothing — Aesop, scored 84. A classic disguise plot feeds intrigue and can be dramatized with a wolf‑in‑sheep‑skin costume, matching the channel’s appetite for moral twists.
-- The Milkmaid and Her Pail — Aesop, scored 84. Day‑dreaming folly invites imaginative “what‑if” visuals of overflowing riches, tapping into the channel’s success with aspirational storytelling.
-- The Foolish Lion and the Clever Hare — Jataka, scored 83. A regal predator humbled by a tiny hero mirrors the popular “lion” videos while offering fresh animal dynamics.
-- The Dog in the Manger — Aesop, scored 82. A simple yet potent tale of selfishness, easy to animate with a grumpy dog guarding food, appealing to both kids and adults.
-- The Monkey and the Cat — Hitopadesha, scored 81. Cunning animal partners plot a clever scheme, offering lively jungle backdrops and a fresh angle beyond previously covered monkey tales.
-- The Elephant and the Tortoise — Hitopadesha, scored 80. A humility‑versus‑strength story that can be shown with grand elephant motions juxtaposed against a tiny, determined tortoise.
-- The Bird and the Snake — Jataka, scored 79. A vivid forest showdown where a clever bird outwits a sly snake, delivering suspense and moral clarity in bright colors.
-- The Fox and the Goat — Aesop, scored 77. A humorous escape plan featuring a goat’s naïve trust and a fox’s wit, perfect for comic timing and clear moral messaging.
+- The Jackal and the Elephant — Jataka, scored 90. An underdog jackal outwits a massive elephant, delivering high curiosity, dramatic scale differences, and a fresh moral about intelligence over strength.
+- The Lion, the Bear, and the Fox — Hitopadesha, scored 88. Three contrasting animals scheme together, delivering curiosity‑rich twists and vivid group dynamics that echo the channel’s popular “lion‑and‑bull” theme.
+- The King and the Foolish Elephant — Jataka, scored 88. Royal intrigue combined with a massive, clumsy elephant offers grand visuals and a cautionary tale about leadership, matching the high‑engagement animal‑power dynamics.
+- The Wolf in Sheep’s Clothing — Aesop, scored 84. Deceptive predator disguised as prey creates immediate curiosity and striking visual contrasts, fitting the channel’s animal‑conflict niche.
+- The Proud Peacock and the Crow — Hitopadesha, scored 82. A flamboyant peacock versus a humble crow provides colorful visuals and a lesson on humility that resonates with the audience’s love of vibrant characters.
+- The Wolf and the Crane — Aesop, scored 81. A mutual‑help story between predator and bird creates visual intrigue and a balanced moral about gratitude, aligning with the channel’s animal‑focused successes.
+- The Farmer and the Snake — Panchatantra, scored 80. A tense standoff between a humble farmer and a slithering snake offers strong visual drama and a moral about gratitude versus suspicion.
+- The Brahmin and the Goat — Panchatantra, scored 78. A clever exchange between a priest and a stubborn goat offers both humor and moral insight, with easy‑to‑animate rural settings.
+- The Dog and His Shadow — Aesop, scored 77. A classic “too much, too soon” lesson that translates well into visual metaphor, appealing to viewers who enjoy moral‑driven stories.
+- The Greedy Dog and the Bone — Aesop, scored 73. Simple yet relatable greed‑vs‑satisfaction tale that can be illustrated with bright, comedic animation of a dog’s desperate antics.
+- The Two Cats and the Mouse — Aesop, scored 72. A playful chase among cats and a clever mouse supplies comedic tension and clear visual cues for a short, punchy narrative.
+- The Ant and the Dove — Aesop, scored 68. A tiny ant saves a dove, and the dove later returns the favor—compact, heart‑warming, and easily illustrated with vivid natural settings.
